@@ -44,6 +44,8 @@ Schematron originally generated from Trifolia on 6/15/2022
 
 2026-06 Update validate any id with @root='2.16.840.1.113883.4.6' (NPI) SHALL have a non-empty @extension containing the NPI value. Rule: (validate_npi_extension). Updated in Trifolia
 
+2026-10 Add p-validate_eicr_template_version: every templateId in the eICR arc (2.16.840.1.113883.10.20.15.2.*) SHALL carry the @extension defined for that template in eICR R2 STU3.1.1; a prior-version @extension is now an error (previously silently ignored because the IG-generated patterns match on root AND current extension). Unlisted 15.2.* roots raise a warning. Rule: (validate_eicr_template_version). Custom Schematron - requires export script
+
 -->
 <sch:schema xmlns:voc="http://www.lantanagroup.com/voc" xmlns:svs="urn:ihe:iti:svs:2008" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sdtc="urn:hl7-org:sdtc" xmlns="urn:hl7-org:v3" xmlns:cda="urn:hl7-org:v3" xmlns:sch="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
   <sch:ns prefix="voc" uri="http://www.lantanagroup.com/voc" />
@@ -66,6 +68,7 @@ Schematron originally generated from Trifolia on 6/15/2022
 </sch:phase>
 <sch:phase id="errors">
     <sch:active pattern="p-validate_npi_extension" />
+    <sch:active pattern="p-validate_eicr_template_version" />
     <sch:active pattern="p-validate_id_root_format" />
     <sch:active pattern="p-validate_CD_CE" />
     <sch:active pattern="p-validate_code_codesystem_CD_CE" />
@@ -453,6 +456,143 @@ Schematron originally generated from Trifolia on 6/15/2022
   <sch:pattern id="p-validate_npi_extension">
     <sch:rule role="error" id="r-validate_npi_extension" context="//cda:id[@root='2.16.840.1.113883.4.6']">
       <sch:assert test="@extension and string-length(@extension) > 0">An id with @root='2.16.840.1.113883.4.6' (NPI) SHALL have a non-empty @extension containing the NPI value. Rule: (validate_npi_extension)</sch:assert>
+    </sch:rule>
+  </sch:pattern>
+  <sch:pattern id="p-validate_eicr_template_version">
+    <!-- 2026-10 One rule per versioned eICR template (2.16.840.1.113883.10.20.15.2.* arc). The IG-generated template patterns
+         below only fire when BOTH @root and the current @extension match, so a templateId carrying a prior version (e.g.
+         urn:hl7ii:2.16.840.1.113883.10.20.15.2.3.2:2016-12-01) would otherwise pass silently with none of its constraints
+         checked. Schematron evaluates only the first matching rule in a pattern for a given node, so the catch-all rule at the
+         end only fires for 15.2.* roots that are not listed above it. The document-level template (…15.2) is handled by
+         p-validate_document-level-templateId (fatal). -->
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.2.4" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.2.4']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.2.4" (Emergency Outbreak Information Section) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.2.5" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.2.5']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.2.5" (Reportability Response Section (88085-6)) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.1" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.1']">
+      <sch:assert test="@extension='2022-05-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.1" (Travel History (V3)) SHALL have @extension="2022-05-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.2" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.2']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.2" (Initial Case Report Trigger Code Result Observation (V2)) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.3" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.3']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.3" (Initial Case Report Trigger Code Problem Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.4" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.4']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.4" (Initial Case Report Trigger Code Lab Test Order (V2)) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.5" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.5']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.5" (Initial Case Report Initiation Reason Observation) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.12" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.12']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.12" (Relevant Reportable Condition Observation) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.13" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.13']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.13" (Reportability Information Organizer) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.14" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.14']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.14" (Reporting Timeframe) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.17" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.17']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.17" (External Reference) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.19" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.19']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.19" (Determination of Reportability) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.20" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.20']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.20" (External Resources) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.26" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.26']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.26" (Determination of Reportability Reason) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.27" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.27']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.27" (Determination of Reportability Rule) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.34" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.34']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.34" (Reportability Response Coded Information Organizer) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.35" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.35']">
+      <sch:assert test="@extension='2022-05-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.35" (Initial Case Report Trigger Code Result Organizer) SHALL have @extension="2022-05-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.36" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.36']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.36" (Initial Case Report Trigger Code Medication Information) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.37" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.37']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.37" (Therapeutic Response to Medication Observation) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.38" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.38']">
+      <sch:assert test="@extension='2019-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.38" (Initial Case Report Trigger Code Immunization Medication Information) SHALL have @extension="2019-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.40" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.40']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.40" (Emergency Outbreak Information Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.41" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.41']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.41" (Initial Case Report Trigger Code Planned Act) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.42" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.42']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.42" (Initial Case Report Trigger Code Planned Procedure) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.43" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.43']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.43" (Initial Case Report Trigger Code Planned Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.44" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.44']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.44" (Initial Case Report Trigger Code Procedure Activity Procedure) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.45" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.45']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.45" (Initial Case Report Trigger Code Procedure Activity Act) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.46" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.46']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.46" (Initial Case Report Trigger Code Procedure Activity Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.47" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.47']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.47" (Disability Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.48" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.48']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.48" (Tribal Affiliation Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.49" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.49']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.49" (Transportation Details Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.50" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.50']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.50" (Transportation Details Organizer) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.51" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.51']">
+      <sch:assert test="@extension='2022-05-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.51" (Purpose of Travel Observation (V2)) SHALL have @extension="2022-05-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.52" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.52']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.52" (Exposure/Contact Information Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.53" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.53']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.53" (Country of Residence Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.54" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.54']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.54" (Country of Nationality Observation) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.3.55" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.3.55']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.3.55" (Vaccine Credential Patient Assertion) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.1" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.1']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.1" (Routing Entity) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.2" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.2']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.2" (Responsible Agency) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.3" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.3']">
+      <sch:assert test="@extension='2017-04-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.3" (Rules Authoring Agency) SHALL have @extension="2017-04-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.4" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.4']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.4" (Location Participant) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.5" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.5']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.5" (Animal Participant) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="error" id="r-validate_eicr_template_version-15.2.4.6" context="//cda:templateId[@root='2.16.840.1.113883.10.20.15.2.4.6']">
+      <sch:assert test="@extension='2021-01-01'">Error (eICR template version): templateId/@root="2.16.840.1.113883.10.20.15.2.4.6" (Person Participant) SHALL have @extension="2021-01-01" in eICR R2 STU3.1.1, but has @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>". The template-specific constraints for this template are NOT evaluated against an unrecognised version. Rule: (validate_eicr_template_version)</sch:assert>
+    </sch:rule>
+    <sch:rule role="warning" id="r-validate_eicr_template_version-unknown" context="//cda:templateId[starts-with(@root,'2.16.840.1.113883.10.20.15.2.')]">
+      <sch:report test="true()">Warning (unknown eICR template): templateId/@root="<sch:value-of select="@root"/>" @extension="<sch:value-of select="(@extension, '[missing]')[1]"/>" is in the eICR template arc (2.16.840.1.113883.10.20.15.2.*) but is not a template defined in eICR R2 STU3.1.1 (retired, renumbered, or Reportability Response-only). No constraints are evaluated for it. Rule: (validate_eicr_template_version)</sch:report>
     </sch:rule>
   </sch:pattern>
   <sch:pattern id="p-validate_id_root_format">

@@ -2038,7 +2038,7 @@
                  specific to city and state -->
             <act classCode="ACT" moodCode="EVN">
               <!-- [eICR R2 STU3] Travel History (V2) -->
-              <templateId root="2.16.840.1.113883.10.20.15.2.3.1" extension="2021-01-01" />
+              <templateId root="2.16.840.1.113883.10.20.15.2.3.1" extension="2022-05-01" />
               <id root="1d957c2a-6133-427d-a6cc-26f132773b86" />
               <code code="420008001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Travel" />
               <statusCode code="completed" />
@@ -2062,7 +2062,7 @@
                  specific to street address-->
             <act classCode="ACT" moodCode="EVN">
               <!-- [eICR R2 STU3] Travel History (V2) -->
-              <templateId root="2.16.840.1.113883.10.20.15.2.3.1" extension="2021-01-01" />
+              <templateId root="2.16.840.1.113883.10.20.15.2.3.1" extension="2022-05-01" />
               <id root="45397b5c-e974-4cf1-8b19-e1555bd55701" />
               <code code="420008001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Travel" />
               <statusCode code="completed" />
