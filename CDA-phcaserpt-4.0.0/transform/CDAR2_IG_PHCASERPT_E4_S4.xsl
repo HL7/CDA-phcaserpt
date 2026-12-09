@@ -58,6 +58,20 @@
   Revision History: 2021-12-02 Sarah Gaunt    - Remove legacy SVN version and author information after migration from HL7 GForge SVN to HL7 Github 
   Revision History: 2023-05-18 Sarah Gaunt    - Update to not display SSN if it is present
   Revision History: 2025-05-21 Sarah Gaunt    - Update to translate 3 character language codes
+  Revision History: 2026-11-24 Sarah Gaunt    - Trigger code entered-in-error flagging (eICR IG Vol 1, Trigger Code Templates): document banner,
+                                                section callout and table of contents badge for trigger code templates with negationInd="true"
+                                                (for medications and immunizations, the containing substanceAdministration).
+                                                negationInd="true" on non-trigger templates and on entryRelationship is not flagged.
+                                                Section narrative is never altered. Nested section headings and list items now carry an
+                                                id so that links from the banner and callouts resolve
+  Revision History: 2026-12-08 Sarah Gaunt    - Entered-in-error banner: reworded, more prominent heading, explains the EIE badge, and states
+                                                when the eICR does not identify the document it replaces. Planned immunization and planned
+                                                medication entries are labelled as such. A supply is not treated as entered in error
+                                                (CDA R2 does not define negationInd on supply; the IG names only the medication and
+                                                immunization activities)
+  Revision History: 2026-12-10 Sarah Gaunt    - Patient name: when the name is a nullFlavor or absent, state that in place of the name
+                                                (e.g. "Patient name is unknown" for UNK) in the patient heading. Additional patient name elements
+                                                (second and later, e.g. use="A") are listed under the heading as "Other name". The heading shows every given name
 
   This style sheet is based on a major revision of the original CDA XSL, which was made possible thanks to the contributions of:
   - Jingdong Li
@@ -103,6 +117,27 @@ limitations under the License.
     <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="javascript-injection-warning">WARNING: Javascript injection attempt detected in source CDA document.
         Terminating</xsl:variable>
     <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="malicious-content-warning">WARNING: Potentially malicious content found in CDA document.</xsl:variable>
+
+    <!-- ===== Trigger code entered-in-error (eICR CDA IG R2 STU3.1.1) ===== -->
+    <!-- Trigger code templates that define negationInd on themselves: Result Observation (.2), Problem Observation (.3),
+         Lab Test Order (.4), Planned Act (.41), Planned Procedure (.42), Planned Observation (.43),
+         Procedure Activity Procedure (.44), Procedure Activity Act (.45), Procedure Activity Observation (.46).
+         Result Organizer (.35) does not define negationInd and is deliberately absent -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-direct-roots"
+        select="'|2.16.840.1.113883.10.20.15.2.3.2|2.16.840.1.113883.10.20.15.2.3.3|2.16.840.1.113883.10.20.15.2.3.4|2.16.840.1.113883.10.20.15.2.3.41|2.16.840.1.113883.10.20.15.2.3.42|2.16.840.1.113883.10.20.15.2.3.43|2.16.840.1.113883.10.20.15.2.3.44|2.16.840.1.113883.10.20.15.2.3.45|2.16.840.1.113883.10.20.15.2.3.46|'" />
+    <!-- Trigger code templates on manufacturedProduct, where negationInd is set on the containing substanceAdministration
+         ((Planned) Medication Activity, (Planned) Immunization Activity): Medication Information (.36), Immunization
+         Medication Information (.38). A supply is never a case: the IG names only those activities as the container, and
+         CDA R2 does not define negationInd on supply at all -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-contained-roots"
+        select="'|2.16.840.1.113883.10.20.15.2.3.36|2.16.840.1.113883.10.20.15.2.3.38|'" />
+    <!-- Clinical statements whose trigger code was entered in error. The statement itself must carry negationInd="true";
+         see the comment above the eie-banner template before changing this -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-statements"
+        select="/n1:ClinicalDocument/n1:component/n1:structuredBody//n1:entry//*[@negationInd = 'true'][n1:templateId[contains($eie-direct-roots, concat('|', @root, '|'))] or self::n1:substanceAdministration[n1:consumable/n1:manufacturedProduct/n1:templateId[contains($eie-contained-roots, concat('|', @root, '|'))]]]" />
+    <!-- Sections that directly contain an entered-in-error trigger code -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-sections"
+        select="/n1:ClinicalDocument/n1:component/n1:structuredBody//n1:section[n1:entry//*[count(. | $eie-statements) = count($eie-statements)]]" />
 
     <!-- global variable title -->
     <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="title">
@@ -161,6 +196,8 @@ limitations under the License.
                             <xsl:value-of select="$title" />
                         </h1>
                     </row>
+                    <!-- Trigger code entered-in-error banner (only when the document has one) -->
+                    <xsl:call-template name="eie-banner" />
                     <!-- START display top portion of clinical document -->
                     <div class="top container-fluid">
                         <xsl:call-template name="recordTarget" />
@@ -226,6 +263,11 @@ limitations under the License.
                 <li>
                     <a class="cda-render lantana-toc" href="#cda-patient">DEMOGRAPHICS</a>
                 </li>
+                <xsl:if test="$eie-statements">
+                    <li>
+                        <a class="cda-render lantana-toc eie-toc-link" href="#eie-banner">ENTERED IN ERROR</a>
+                    </li>
+                </xsl:if>
                 <li>
                     <a class="cda-render lantana-toc" href="#author-performer">AUTHORING DETAILS</a>
                 </li>
@@ -236,6 +278,11 @@ limitations under the License.
                             <li>
                                 <a class="cda-render lantana-toc" href="#{generate-id(.)}">
                                     <xsl:value-of select="." />
+                                    <!-- badge on sections that contain a trigger code entered in error (including nested sections) -->
+                                    <xsl:if test="..//n1:entry//*[count(. | $eie-statements) = count($eie-statements)]">
+                                        <xsl:text> </xsl:text>
+                                        <span class="eie-badge" title="This section contains a trigger code entered in error">EIE</span>
+                                    </xsl:if>
                                 </a>
                             </li>
                         </xsl:for-each>
@@ -1085,10 +1132,9 @@ limitations under the License.
                 <!--        <xsl:if test="not(n1:id/@nullFlavor)">-->
                 <div class="patient-heading container-fluid">
                     <div class="patient-name row">
-                        <xsl:call-template name="show-name">
-                            <xsl:with-param name="name" select="n1:patient/n1:name" />
-                        </xsl:call-template>
+                        <xsl:call-template name="show-patient-name" />
                     </div>
+                    <xsl:call-template name="show-patient-other-names" />
                     <div class="patient-identifier container-fluid">
                         <div class="attribute-title row">Patient Identifiers</div>
                         <xsl:choose>
@@ -1468,6 +1514,8 @@ limitations under the License.
                 <xsl:with-param name="title" select="n1:title" />
             </xsl:call-template>
             <xsl:call-template name="section-author" />
+            <!-- trigger codes entered in error in this section -->
+            <xsl:call-template name="eie-section-flags" />
             <xsl:call-template name="section-text" />
             <xsl:for-each select="n1:component/n1:section">
                 <div class="container-fluid">
@@ -1532,9 +1580,12 @@ limitations under the License.
     <!-- nested component/section -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="nestedSection">
         <xsl:param name="margin" />
-        <h4>
+        <!-- id so that links from the entered-in-error banner resolve -->
+        <h4 id="{generate-id(n1:title)}">
             <xsl:value-of select="n1:title" />
         </h4>
+        <!-- trigger codes entered in error in this nested section -->
+        <xsl:call-template name="eie-section-flags" />
         <div class="nested-section" style="margin-left : {$margin}em;">
             <xsl:apply-templates select="n1:text" />
         </div>
@@ -1544,6 +1595,408 @@ limitations under the License.
             </xsl:call-template>
         </xsl:for-each>
     </xsl:template>
+    <!-- ===================================================================== -->
+    <!-- Trigger code entered-in-error flagging                                 -->
+    <!-- SG 2026-11-24                                                          -->
+    <!--                                                                        -->
+    <!-- eICR CDA IG R2 STU3.1.1, Vol 1 "Trigger Code Templates" and the        -->
+    <!-- "Entered-in-error" paragraph on each trigger code template in Vol 2:   -->
+    <!-- negationInd="true" on a trigger code template means the trigger code   -->
+    <!-- was previously entered in error and has now been corrected. It is not  -->
+    <!-- a statement that the act did not happen or that the patient does not   -->
+    <!-- have the condition.                                                    -->
+    <!--                                                                        -->
+    <!-- The global variable eie-statements (top of file) selects a clinical    -->
+    <!-- statement only when the statement ITSELF carries negationInd="true"    -->
+    <!-- and either                                                             -->
+    <!--   - its own templateId is one of the nine trigger code templates that  -->
+    <!--     define negationInd, or                                             -->
+    <!--   - it is a substanceAdministration and the manufacturedProduct        -->
+    <!--     directly in its consumable is a Trigger Code (Immunization)        -->
+    <!--     Medication Information template. A supply is never a case: CDA R2  -->
+    <!--     does not define negationInd on supply.                             -->
+    <!-- Do not widen this to a descendant search. negationInd="true" on plain  -->
+    <!-- C-CDA templates ("no known problems", "immunization not given"), on    -->
+    <!-- an entryRelationship, or on a statement that merely contains a trigger -->
+    <!-- code template further down is a different statement and is not flagged.-->
+    <!-- Section narrative is never altered.                                    -->
+    <!-- ===================================================================== -->
+
+    <!-- Document banner -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-banner">
+        <xsl:if test="$eie-statements">
+            <div class="eie-banner container-fluid" id="eie-banner">
+                <h2 class="eie-banner-title">
+                    <xsl:choose>
+                        <xsl:when test="count($eie-statements) = 1">Trigger code entered in error</xsl:when>
+                        <xsl:otherwise>Trigger codes entered in error</xsl:otherwise>
+                    </xsl:choose>
+                </h2>
+                <p class="eie-banner-text eie-banner-lead">
+                    <xsl:value-of select="count($eie-statements)" />
+                    <xsl:choose>
+                        <xsl:when test="count($eie-statements) = 1"> trigger code sent in a previous version of this eICR has</xsl:when>
+                        <xsl:otherwise> trigger codes sent in a previous version of this eICR have</xsl:otherwise>
+                    </xsl:choose>
+                    <xsl:text> been marked by the reporting organization as entered in error.</xsl:text>
+                </p>
+                <p class="eie-banner-text">
+                    <xsl:text>This is a statement about the data. It does not mean that the condition, test, procedure, medication or immunization did not occur.</xsl:text>
+                </p>
+                <!-- which document this one replaces; say so plainly when the eICR does not identify it -->
+                <xsl:choose>
+                    <xsl:when test="/n1:ClinicalDocument/n1:relatedDocument[@typeCode = 'RPLC']/n1:parentDocument">
+                        <xsl:for-each select="/n1:ClinicalDocument/n1:relatedDocument[@typeCode = 'RPLC']/n1:parentDocument">
+                            <p class="eie-banner-text">
+                                <xsl:text>This document replaces </xsl:text>
+                                <xsl:if test="n1:versionNumber/@value">
+                                    <xsl:text>version </xsl:text>
+                                    <xsl:value-of select="n1:versionNumber/@value" />
+                                    <xsl:text>, </xsl:text>
+                                </xsl:if>
+                                <xsl:text>document </xsl:text>
+                                <span class="eie-code">
+                                    <xsl:call-template name="eie-show-instance-id">
+                                        <xsl:with-param name="id" select="n1:id[1]" />
+                                    </xsl:call-template>
+                                </span>
+                                <xsl:text>.</xsl:text>
+                            </p>
+                        </xsl:for-each>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <p class="eie-banner-text eie-banner-warning">
+                            <xsl:text>This eICR does not identify the document it replaces. </xsl:text>
+                            <xsl:choose>
+                                <xsl:when test="/n1:ClinicalDocument/n1:setId/@root">
+                                    <xsl:text>It is </xsl:text>
+                                    <xsl:if test="/n1:ClinicalDocument/n1:versionNumber/@value">
+                                        <xsl:text>version </xsl:text>
+                                        <xsl:value-of select="/n1:ClinicalDocument/n1:versionNumber/@value" />
+                                        <xsl:text> of </xsl:text>
+                                    </xsl:if>
+                                    <xsl:text>document set </xsl:text>
+                                    <span class="eie-code">
+                                        <xsl:call-template name="eie-show-instance-id">
+                                            <xsl:with-param name="id" select="/n1:ClinicalDocument/n1:setId" />
+                                        </xsl:call-template>
+                                    </span>
+                                    <xsl:text>; earlier versions in that set are the ones this correction applies to.</xsl:text>
+                                </xsl:when>
+                                <xsl:otherwise>
+                                    <xsl:text>It also carries no setId, so earlier versions cannot be identified from this document.</xsl:text>
+                                </xsl:otherwise>
+                            </xsl:choose>
+                        </p>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <p class="eie-banner-text">
+                    <xsl:text>Sections that contain an entered-in-error trigger code are marked </xsl:text>
+                    <span class="eie-badge">EIE</span>
+                    <xsl:text> (entered in error):</xsl:text>
+                </p>
+                <ul class="eie-section-list">
+                    <xsl:for-each select="$eie-sections">
+                        <xsl:variable name="n" select="count(n1:entry//*[count(. | $eie-statements) = count($eie-statements)])" />
+                        <li>
+                            <a href="#{generate-id(n1:title)}">
+                                <xsl:choose>
+                                    <xsl:when test="string-length(n1:title) &gt; 0">
+                                        <xsl:value-of select="n1:title" />
+                                    </xsl:when>
+                                    <xsl:otherwise>
+                                        <xsl:call-template name="show-code">
+                                            <xsl:with-param name="code" select="n1:code" />
+                                        </xsl:call-template>
+                                    </xsl:otherwise>
+                                </xsl:choose>
+                            </a>
+                            <xsl:text>: </xsl:text>
+                            <xsl:value-of select="$n" />
+                            <xsl:text> entered in error</xsl:text>
+                        </li>
+                    </xsl:for-each>
+                </ul>
+            </div>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Section callout: one row per entered-in-error trigger code in this section. Context: section -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-section-flags">
+        <xsl:variable name="rows" select="n1:entry//*[count(. | $eie-statements) = count($eie-statements)]" />
+        <xsl:if test="$rows">
+            <div class="eie-callout">
+                <div class="eie-callout-title">
+                    <span class="eie-badge">EIE</span>
+                    <xsl:text> Trigger codes entered in error in this section</xsl:text>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-condensed eie-table">
+                        <thead>
+                            <tr>
+                                <th>Coded entry</th>
+                                <th>Trigger code template</th>
+                                <th>Trigger code entered in error</th>
+                                <th>RCTC version</th>
+                                <th>Narrative</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <xsl:for-each select="$rows">
+                                <!-- the coded element that is the trigger code: the one carrying the RCTC sdtc:valueSet,
+                                     otherwise the element the template constrains -->
+                                <xsl:variable name="product-code" select="n1:consumable/n1:manufacturedProduct/n1:manufacturedMaterial/n1:code" />
+                                <xsl:variable name="candidates" select="$product-code | $product-code/n1:translation | n1:value | n1:value/n1:translation | n1:code | n1:code/n1:translation" />
+                                <tr>
+                                    <td>
+                                        <xsl:call-template name="eie-statement-type" />
+                                        <xsl:if test="n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value">
+                                            <br />
+                                            <span class="eie-muted">
+                                                <xsl:call-template name="formatDateTime">
+                                                    <xsl:with-param name="date" select="(n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value)[1]" />
+                                                </xsl:call-template>
+                                            </span>
+                                        </xsl:if>
+                                    </td>
+                                    <td>
+                                        <xsl:call-template name="eie-template-name" />
+                                    </td>
+                                    <td class="eie-code-cell">
+                                        <xsl:choose>
+                                            <xsl:when test="$candidates[@sdtc:valueSet]">
+                                                <xsl:call-template name="eie-show-cd">
+                                                    <xsl:with-param name="cd" select="$candidates[@sdtc:valueSet][1]" />
+                                                </xsl:call-template>
+                                            </xsl:when>
+                                            <xsl:when test="$product-code">
+                                                <xsl:call-template name="eie-show-cd">
+                                                    <xsl:with-param name="cd" select="$product-code[1]" />
+                                                </xsl:call-template>
+                                            </xsl:when>
+                                            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.3' and n1:value">
+                                                <xsl:call-template name="eie-show-cd">
+                                                    <xsl:with-param name="cd" select="n1:value[1]" />
+                                                </xsl:call-template>
+                                            </xsl:when>
+                                            <xsl:otherwise>
+                                                <xsl:call-template name="eie-show-cd">
+                                                    <xsl:with-param name="cd" select="n1:code" />
+                                                </xsl:call-template>
+                                            </xsl:otherwise>
+                                        </xsl:choose>
+                                    </td>
+                                    <td>
+                                        <xsl:choose>
+                                            <xsl:when test="$candidates[@sdtc:valueSet]/@sdtc:valueSetVersion">
+                                                <xsl:value-of select="$candidates[@sdtc:valueSet][1]/@sdtc:valueSetVersion" />
+                                            </xsl:when>
+                                            <xsl:otherwise>
+                                                <span class="eie-muted">not stated</span>
+                                            </xsl:otherwise>
+                                        </xsl:choose>
+                                    </td>
+                                    <td>
+                                        <xsl:variable name="ref" select="string(n1:text/n1:reference/@value)" />
+                                        <xsl:if test="starts-with($ref, '#')">
+                                            <a href="{$ref}" class="eie-narrative-link" title="Go to the narrative item this coded entry refers to">
+                                                <xsl:value-of select="substring-after($ref, '#')" />
+                                            </a>
+                                        </xsl:if>
+                                    </td>
+                                </tr>
+                            </xsl:for-each>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Name of the trigger code template that makes this statement entered-in-error. Context: the clinical statement -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-template-name">
+        <xsl:variable name="product-templates" select="n1:consumable/n1:manufacturedProduct/n1:templateId/@root" />
+        <xsl:choose>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.3'">Trigger Code Problem Observation</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.2'">Trigger Code Result Observation</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.4'">Trigger Code Lab Test Order</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.41'">Trigger Code Planned Act</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.42'">Trigger Code Planned Procedure</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.43'">Trigger Code Planned Observation</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.44'">Trigger Code Procedure Activity Procedure</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.45'">Trigger Code Procedure Activity Act</xsl:when>
+            <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.46'">Trigger Code Procedure Activity Observation</xsl:when>
+            <xsl:when test="$product-templates = '2.16.840.1.113883.10.20.15.2.3.38'">Trigger Code Immunization Medication Information (in this entry)</xsl:when>
+            <xsl:when test="$product-templates = '2.16.840.1.113883.10.20.15.2.3.36'">Trigger Code Medication Information (in this entry)</xsl:when>
+        </xsl:choose>
+    </xsl:template>
+    <!-- Helpers for the entered-in-error callout: clinical statement type, coded element display,
+         instance identifier display, common code system names -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-statement-type">
+        <xsl:variable name="n" select="local-name()" />
+        <xsl:choose>
+            <xsl:when test="$n = 'observation'">Observation</xsl:when>
+            <xsl:when test="$n = 'procedure'">Procedure</xsl:when>
+            <!-- Planned Immunization Activity (.120), Immunization Activity (.52), or any substanceAdministration whose
+                 product is an Immunization Medication Information (.54) or its trigger code template (.38) -->
+            <xsl:when test="$n = 'substanceAdministration' and n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.120'">Planned immunization</xsl:when>
+            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.52' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.54' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.38')">
+                <xsl:choose>
+                    <xsl:when test="@moodCode and @moodCode != 'EVN'">Planned immunization</xsl:when>
+                    <xsl:otherwise>Immunization</xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- Planned Medication Activity (.42) or any other substanceAdministration not in event mood -->
+            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.42' or (@moodCode and @moodCode != 'EVN'))">Planned medication</xsl:when>
+            <xsl:when test="$n = 'substanceAdministration'">Medication</xsl:when>
+            <xsl:when test="$n = 'supply'">Supply</xsl:when>
+            <xsl:when test="$n = 'encounter'">Encounter</xsl:when>
+            <xsl:when test="$n = 'act'">Act</xsl:when>
+            <xsl:when test="$n = 'organizer'">Organizer</xsl:when>
+            <xsl:when test="$n = 'regionOfInterest'">Region of interest</xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$n" />
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:choose>
+            <xsl:when test="count(. | $eie-statements) = count($eie-statements)">
+                <xsl:text> (trigger code entered in error)</xsl:text>
+            </xsl:when>
+            <xsl:when test="@negationInd = 'true'">
+                <xsl:text> (negated)</xsl:text>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:template>
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-show-cd">
+        <xsl:param name="cd" />
+        <xsl:choose>
+            <xsl:when test="not($cd)">
+                <span class="eie-muted">none</span>
+            </xsl:when>
+            <xsl:when test="$cd/@code = 'ASSERTION' and $cd/@codeSystem = '2.16.840.1.113883.5.4'">
+                <xsl:text>Assertion</xsl:text>
+            </xsl:when>
+            <xsl:when test="$cd/@nullFlavor and not($cd/@code)">
+                <!-- SG 2026-11-19: show the translation when the primary code is null -->
+                <xsl:choose>
+                    <xsl:when test="$cd/n1:translation/@code">
+                        <xsl:call-template name="eie-show-cd">
+                            <xsl:with-param name="cd" select="$cd/n1:translation[@code][1]" />
+                        </xsl:call-template>
+                        <xsl:text> </xsl:text>
+                        <span class="eie-muted">
+                            <xsl:text>(translation; primary code nullFlavor </xsl:text>
+                            <xsl:value-of select="$cd/@nullFlavor" />
+                            <xsl:text>)</xsl:text>
+                        </span>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <span class="eie-muted">
+                            <xsl:text>nullFlavor </xsl:text>
+                            <xsl:value-of select="$cd/@nullFlavor" />
+                        </span>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:if test="$cd/n1:originalText">
+                    <xsl:text>: </xsl:text>
+                    <xsl:value-of select="normalize-space($cd/n1:originalText)" />
+                </xsl:if>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:choose>
+                    <xsl:when test="$cd/@displayName">
+                        <xsl:value-of select="$cd/@displayName" />
+                    </xsl:when>
+                    <xsl:when test="normalize-space($cd/n1:originalText) != ''">
+                        <xsl:value-of select="normalize-space($cd/n1:originalText)" />
+                    </xsl:when>
+                </xsl:choose>
+                <xsl:if test="$cd/@code">
+                    <xsl:text> </xsl:text>
+                    <span class="eie-code">
+                        <xsl:value-of select="$cd/@code" />
+                        <xsl:choose>
+                            <xsl:when test="$cd/@codeSystemName">
+                                <xsl:text> (</xsl:text>
+                                <xsl:value-of select="$cd/@codeSystemName" />
+                                <xsl:text>)</xsl:text>
+                            </xsl:when>
+                            <xsl:when test="$cd/@codeSystem">
+                                <xsl:text> (</xsl:text>
+                                <xsl:call-template name="eie-code-system-name">
+                                    <xsl:with-param name="oid" select="$cd/@codeSystem" />
+                                </xsl:call-template>
+                                <xsl:text>)</xsl:text>
+                            </xsl:when>
+                        </xsl:choose>
+                    </span>
+                </xsl:if>
+                <xsl:if test="$cd/n1:translation/@code">
+                    <br />
+                    <span class="eie-muted">
+                        <xsl:text>translation: </xsl:text>
+                        <xsl:for-each select="$cd/n1:translation[@code]">
+                            <xsl:value-of select="@displayName" />
+                            <xsl:text> </xsl:text>
+                            <xsl:value-of select="@code" />
+                            <xsl:if test="@codeSystemName">
+                                <xsl:text> (</xsl:text>
+                                <xsl:value-of select="@codeSystemName" />
+                                <xsl:text>)</xsl:text>
+                            </xsl:if>
+                            <xsl:if test="position() != last()">
+                                <xsl:text>; </xsl:text>
+                            </xsl:if>
+                        </xsl:for-each>
+                    </span>
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-show-instance-id">
+        <xsl:param name="id" />
+        <xsl:choose>
+            <xsl:when test="$id/@nullFlavor and not($id/@root)">
+                <span class="eie-muted">
+                    <xsl:text>not available (</xsl:text>
+                    <xsl:value-of select="$id/@nullFlavor" />
+                    <xsl:text>)</xsl:text>
+                </span>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$id/@root" />
+                <xsl:if test="$id/@extension">
+                    <xsl:text>^</xsl:text>
+                    <xsl:value-of select="$id/@extension" />
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-code-system-name">
+        <xsl:param name="oid" />
+        <xsl:choose>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.96'">SNOMED CT</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.1'">LOINC</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.88'">RxNorm</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.90'">ICD-10-CM</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.103'">ICD-9-CM</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.12'">CPT</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.12.292'">CVX</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.238'">CDC Race and Ethnicity</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.4'">HL7 ActCode</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.6'">HL7 ActClass</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.83'">HL7 ObservationInterpretation</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.1008'">HL7 NullFlavor</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.111'">HL7 RoleCode</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.3.26.1.1'">NCI Thesaurus</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.8'">UCUM</xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$oid" />
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <!-- ===== end trigger code entered-in-error flagging ===== -->
+
     <!--   paragraph  -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" match="n1:paragraph">
         <xsl:element name="p">
@@ -1586,6 +2039,9 @@ limitations under the License.
         <ul>
             <xsl:for-each select="n1:item">
                 <li>
+                    <xsl:if test="@ID">
+                        <xsl:attribute name="id"><xsl:value-of select="@ID" /></xsl:attribute>
+                    </xsl:if>
                     <xsl:apply-templates />
                 </li>
             </xsl:for-each>
@@ -1602,6 +2058,9 @@ limitations under the License.
         <ul style="list-style-type:none">
             <xsl:for-each select="n1:item">
                 <li>
+                    <xsl:if test="@ID">
+                        <xsl:attribute name="id"><xsl:value-of select="@ID" /></xsl:attribute>
+                    </xsl:if>
                     <xsl:apply-templates />
                 </li>
             </xsl:for-each>
@@ -1616,6 +2075,9 @@ limitations under the License.
         <ol>
             <xsl:for-each select="n1:item">
                 <li>
+                    <xsl:if test="@ID">
+                        <xsl:attribute name="id"><xsl:value-of select="@ID" /></xsl:attribute>
+                    </xsl:if>
                     <xsl:apply-templates />
                 </li>
             </xsl:for-each>
@@ -1992,6 +2454,110 @@ limitations under the License.
                 <xsl:value-of select="$name" />
             </xsl:otherwise>
         </xsl:choose>
+    </xsl:template>
+    <!-- SG 2026-12-10: patient name, or a statement of why there is none. When the name (or all of its parts) is a
+         nullFlavor, or there is no name at all, say so in the place the name would usually be, rather than showing nothing.
+         Context: patientRole -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="show-patient-name">
+        <!-- the first name element, with every prefix and given name (not only the first given) -->
+        <xsl:variable name="shown">
+            <xsl:for-each select="n1:patient/n1:name[1]">
+                <xsl:choose>
+                    <xsl:when test="n1:family or n1:given">
+                        <xsl:for-each select="(n1:prefix | n1:given | n1:family)[normalize-space(.) != '']">
+                            <xsl:if test="position() &gt; 1">
+                                <xsl:text> </xsl:text>
+                            </xsl:if>
+                            <xsl:value-of select="normalize-space(.)" />
+                        </xsl:for-each>
+                        <xsl:for-each select="n1:suffix[normalize-space(.) != '']">
+                            <xsl:text>, </xsl:text>
+                            <xsl:value-of select="normalize-space(.)" />
+                        </xsl:for-each>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:value-of select="normalize-space(.)" />
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:for-each>
+        </xsl:variable>
+        <xsl:variable name="nf" select="(n1:patient/n1:name[1]/@nullFlavor | n1:patient/n1:name[1]/n1:family/@nullFlavor | n1:patient/n1:name[1]/n1:given/@nullFlavor)[1]" />
+        <xsl:choose>
+            <xsl:when test="normalize-space($shown) != ''">
+                <xsl:value-of select="$shown" />
+            </xsl:when>
+            <xsl:when test="$nf = 'UNK'">Patient name is unknown</xsl:when>
+            <xsl:when test="$nf = 'ASKU'">Patient name is unknown (asked but unknown)</xsl:when>
+            <xsl:when test="$nf = 'NASK'">Patient name was not asked</xsl:when>
+            <xsl:when test="$nf = 'NAV'">Patient name is temporarily unavailable</xsl:when>
+            <xsl:when test="$nf = 'NAVU'">Patient name is not available</xsl:when>
+            <xsl:when test="$nf = 'NI'">Patient name not provided (no information)</xsl:when>
+            <xsl:when test="$nf = 'NA'">Patient name is not applicable</xsl:when>
+            <xsl:when test="$nf = 'MSK'">Patient name is masked</xsl:when>
+            <xsl:when test="$nf = 'NP'">Patient name is not present</xsl:when>
+            <xsl:when test="$nf = 'INV'">Patient name is invalid</xsl:when>
+            <xsl:when test="$nf = 'OTH'">Patient name is recorded as "other"</xsl:when>
+            <xsl:when test="$nf = 'UNC'">Patient name is un-encoded</xsl:when>
+            <xsl:when test="string-length($nf) &gt; 0">
+                <xsl:text>Patient name not provided (nullFlavor </xsl:text>
+                <xsl:value-of select="$nf" />
+                <xsl:text>)</xsl:text>
+            </xsl:when>
+            <xsl:otherwise>Patient name not provided</xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <!-- SG 2026-12-10: additional patient names. The heading shows the first name element; any further name elements
+         (e.g. use="A" artist/stage, use="P" pseudonym) were not rendered at all. Each is now listed under the heading with
+         its use. Names that are a nullFlavor or empty are skipped. Context: patientRole -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="show-patient-other-names">
+        <xsl:for-each select="n1:patient/n1:name[position() &gt; 1][not(@nullFlavor)][normalize-space(.) != '']">
+            <div class="patient-other-name row">
+                <span class="patient-other-name-label">
+                    <xsl:text>Other name</xsl:text>
+                    <xsl:if test="@use">
+                        <xsl:text> (</xsl:text>
+                        <xsl:choose>
+                            <xsl:when test="@use = 'L'">legal</xsl:when>
+                            <xsl:when test="@use = 'A'">artist/stage</xsl:when>
+                            <xsl:when test="@use = 'P'">pseudonym</xsl:when>
+                            <xsl:when test="@use = 'C'">license</xsl:when>
+                            <xsl:when test="@use = 'I'">indigenous/tribal</xsl:when>
+                            <xsl:when test="@use = 'R'">religious</xsl:when>
+                            <xsl:when test="@use = 'ASGN'">assigned</xsl:when>
+                            <xsl:when test="@use = 'OR'">official registry</xsl:when>
+                            <xsl:when test="@use = 'PHON'">phonetic</xsl:when>
+                            <xsl:when test="@use = 'ABC'">alphabetic</xsl:when>
+                            <xsl:when test="@use = 'IDE'">ideographic</xsl:when>
+                            <xsl:when test="@use = 'SYL'">syllabic</xsl:when>
+                            <xsl:when test="@use = 'SNDX'">soundex</xsl:when>
+                            <xsl:when test="@use = 'SRCH'">search</xsl:when>
+                            <xsl:otherwise>
+                                <xsl:value-of select="@use" />
+                            </xsl:otherwise>
+                        </xsl:choose>
+                        <xsl:text>)</xsl:text>
+                    </xsl:if>
+                    <xsl:text>: </xsl:text>
+                </span>
+                <xsl:choose>
+                    <xsl:when test="n1:family or n1:given">
+                        <xsl:for-each select="(n1:prefix | n1:given | n1:family)[normalize-space(.) != '']">
+                            <xsl:if test="position() &gt; 1">
+                                <xsl:text> </xsl:text>
+                            </xsl:if>
+                            <xsl:value-of select="normalize-space(.)" />
+                        </xsl:for-each>
+                        <xsl:for-each select="n1:suffix[normalize-space(.) != '']">
+                            <xsl:text>, </xsl:text>
+                            <xsl:value-of select="normalize-space(.)" />
+                        </xsl:for-each>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:value-of select="normalize-space(.)" />
+                    </xsl:otherwise>
+                </xsl:choose>
+            </div>
+        </xsl:for-each>
     </xsl:template>
     <!-- show-gender  -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="show-gender">
@@ -5047,6 +5613,15 @@ limitations under the License.
                 font-weight: bold;
             }
             
+            /* Additional patient names, listed under the main name */
+            .cda-render .patient-other-name {
+                color: #336b7a;
+                font-size: 1em;
+            }
+            .cda-render .patient-other-name-label {
+                font-weight: bold;
+            }
+
             /* Patient ID Formatting */
             .patient-id {
                 border-left-width: 0.15em;
@@ -5120,6 +5695,104 @@ limitations under the License.
             
             #navbar-list-cda {
                 overflow: auto;
+            }
+
+            /***** Trigger code entered-in-error flagging (SG 2026-11-24) */
+            /* Crimson family, distinct from the teal/rust of the document */
+            .cda-render .eie-badge {
+                display: inline-block;
+                padding: 0 0.35em;
+                border-radius: 0.25em;
+                background-color: #a4133c;
+                color: #ffffff;
+                font-size: 0.75em;
+                font-weight: bold;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                vertical-align: middle;
+                line-height: 1.6em;
+            }
+            .cda-render .eie-badge-large {
+                font-size: 0.7em;
+            }
+            .cda-render .eie-banner {
+                margin: 0.5em 0 1em 0;
+                padding: 0 1em 0.75em 1em;
+                border: 0.2em solid #a4133c;
+                background-color: #fdf0f3;
+            }
+            .cda-render .eie-banner-title {
+                margin: 0 -0.84em 0.6em -0.84em;
+                padding: 0.45em 0.8em;
+                background-color: #a4133c;
+                color: #ffffff;
+                font-size: 1.5em;
+                font-weight: bold;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+            }
+            .cda-render .eie-banner-text {
+                margin: 0 0 0.4em 0;
+            }
+            .cda-render .eie-banner-lead {
+                font-size: 1.15em;
+                font-weight: bold;
+            }
+            .cda-render .eie-banner-warning {
+                font-weight: bold;
+                color: #a4133c;
+            }
+            .cda-render .eie-section-list {
+                margin: 0.3em 0 0.3em 0;
+            }
+            .cda-render .eie-callout {
+                margin: 0.4em 0 0.8em 0;
+                padding: 0.5em 0.8em;
+                border-left: 0.4em solid #a4133c;
+                background-color: #fdf0f3;
+            }
+            .cda-render .eie-callout-title {
+                color: #a4133c;
+                font-weight: bold;
+                margin-bottom: 0.3em;
+            }
+            .cda-render table.eie-table {
+                background-color: #ffffff;
+                margin-bottom: 0.4em;
+            }
+            .cda-render table.eie-table > thead > tr > th {
+                color: #a4133c;
+                border-bottom: 0.15em solid #a4133c;
+            }
+            .cda-render .eie-code-cell {
+                text-decoration: line-through;
+                text-decoration-color: #a4133c;
+            }
+            .cda-render .eie-toc-link {
+                color: #a4133c;
+                font-weight: bold;
+            }
+            .cda-render .eie-code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.9em;
+            }
+            .cda-render .eie-muted {
+                color: #666666;
+                font-style: italic;
+            }
+            .cda-render .eie-narrative-link {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.9em;
+            }
+            /* highlight the narrative item when a "Narrative" link in a callout is followed */
+            .cda-render :target {
+                background-color: #fde3e8;
+            }
+            @media print {
+                .cda-render .eie-banner, .cda-render .eie-callout, .cda-render .eie-badge {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
             }</style>
     </xsl:template>
     <xsl:template xmlns:xs="http://www.w3.org/2001/XMLSchema" name="lantana-js">
