@@ -1,0 +1,572 @@
+<?xml-stylesheet type="text/xsl" href="CDAR2_eCR_eICR_DATA_AUG.xsl"?>
+<ClinicalDocument xmlns="urn:hl7-org:v3" xmlns:sdtc="urn:hl7-org:sdtc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <realmCode code="US" />
+  <typeId extension="POCD_HD000040" root="2.16.840.1.113883.1.3" />
+  <templateId root="2.16.840.1.113883.10.20.22.1.1" />
+  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.1.1" />
+  <templateId extension="2022-05-01" root="2.16.840.1.113883.10.20.15.2" />
+  <templateId root="2.16.840.1.113883.10.20.15.2.1.3" extension="2025-11-01" />
+  <id root="50f55d92-ba7f-5a1f-9ed8-2a0dc1e96c3b" assigningAuthorityName="ecr-refiner" />
+  <code code="55751-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Public Health Case Report" />
+  <title>Initial Public Health Case Report</title>
+  <effectiveTime value="20261005202802+0000" />
+  <confidentialityCode code="N" codeSystem="2.16.840.1.113883.5.25" displayName="Normal" />
+  <languageCode code="en-US" />
+  <setId root="3d0be655-3594-517b-96cd-da4720f6db84" assigningAuthorityName="ecr-refiner" />
+  <versionNumber value="1" />
+  <recordTarget>
+    <patientRole>
+      <id extension="PT-470126" root="2.16.840.1.113883.19.5" />
+      <addr use="H">
+        <streetAddressLine>123 Somewhere St</streetAddressLine>
+        <city>Baltimore</city>
+        <state>MD</state>
+        <postalCode>21201</postalCode>
+        <country>US</country>
+      </addr>
+      <telecom use="HP" value="tel:555-555-2003" />
+      <telecom use="HP" value="mailto:janedoe@email.com" />
+      <patient>
+        <name use="L">
+          <given>Jane</given>
+          <family>Doe</family>
+        </name>
+        <administrativeGenderCode code="F" codeSystem="2.16.840.1.113883.5.1" displayName="Female" />
+        <birthTime value="19901002" />
+        <sdtc:deceasedInd value="false" />
+        <raceCode code="2076-8" codeSystem="2.16.840.1.113883.6.238" codeSystemName="Race &amp; Ethnicity - CDC" displayName="Native Hawaiian or other Pacific Islander" />
+        <ethnicGroupCode code="2186-5" codeSystem="2.16.840.1.113883.6.238" codeSystemName="Race &amp; Ethnicity - CDC" displayName="Not Hispanic or Latino" />
+        <languageCommunication>
+          <languageCode code="ace" />
+          <preferenceInd value="true" />
+        </languageCommunication>
+      </patient>
+    </patientRole>
+  </recordTarget>
+  <author>
+    <time value="20261005150045-0400" />
+    <assignedAuthor>
+      <id root="2.16.840.1.113883.3.72.5.20" extension="123" />
+      <addr use="WP">
+        <streetAddressLine nullFlavor="NA" />
+        <city nullFlavor="NA" />
+        <state nullFlavor="NA" />
+        <postalCode nullFlavor="NA" />
+        <country nullFlavor="NA" />
+      </addr>
+      <telecom use="WP" value="tel:555-777-0123" />
+      <assignedAuthoringDevice>
+        <manufacturerModelName displayName="TBD Device" />
+        <softwareName>Test EHR Software</softwareName>
+      </assignedAuthoringDevice>
+      <representedOrganization>
+        <id extension="10" root="1.2.840.114350.1.13.306.3.7.2.696570" />
+        <name>Primary Childrens</name>
+        <telecom nullFlavor="NA" />
+        <addr use="WP">
+          <streetAddressLine nullFlavor="NA" />
+          <city nullFlavor="NA" />
+          <state nullFlavor="NA" />
+          <postalCode nullFlavor="NA" />
+          <country nullFlavor="NA" />
+        </addr>
+      </representedOrganization>
+    </assignedAuthor>
+  </author>
+  <author>
+    <time value="20261005202802+0000" />
+    <assignedAuthor>
+      <id nullFlavor="NA" />
+      <addr nullFlavor="NA" />
+      <telecom nullFlavor="NA" />
+      <assignedAuthoringDevice>
+        <softwareName code="ecr-refiner" codeSystem="2.16.840.1.113883.10.20.15.2.7.1" codeSystemName="eCRDataAugmentation" displayName="eCR Refiner" />
+      </assignedAuthoringDevice>
+    </assignedAuthor>
+  </author>
+  <custodian>
+    <assignedCustodian>
+      <representedCustodianOrganization>
+        <id extension="TBDFacility#" root="2.16.840.1.113883.4.6" />
+        <name>Baltimore Health Organization</name>
+        <telecom value="tel:555-555-5555" />
+        <addr use="WP">
+          <streetAddressLine>123 Somewhere St</streetAddressLine>
+          <city>Baltimore</city>
+          <state>MD</state>
+          <postalCode>21201</postalCode>
+          <country>US</country>
+        </addr>
+      </representedCustodianOrganization>
+    </assignedCustodian>
+  </custodian>
+  <relatedDocument typeCode="XFRM">
+    <parentDocument>
+      <id root="3dd285f2-643f-44f2-a917-dc9a808ff1b7" assigningAuthorityName="original-document" />
+      <setId extension="mtgl-204-402" root="1.2.840.114350.1.13.380.3.7.1.1" assigningAuthorityName="original-document" />
+      <versionNumber value="1" />
+    </parentDocument>
+  </relatedDocument>
+  <componentOf>
+    <encompassingEncounter>
+      <id extension="9937015" root="2.16.840.1.113883.19" />
+      <code code="99213" codeSystem="2.16.840.1.113883.6.12" codeSystemName="CPT-4" displayName="Office outpatient visit 15 minutes">
+        <translation code="AMB" codeSystem="2.16.840.1.113883.5.4" codeSystemName="ActEncounterCode" displayName="ambulatory" />
+      </code>
+      <effectiveTime>
+        <low value="20261004070000-0400" />
+        <high value="20261004083000-0400" />
+      </effectiveTime>
+      <responsibleParty>
+        <assignedEntity>
+          <id extension="66666666666" root="2.16.840.1.113883.4.6" />
+          <addr use="H">
+            <streetAddressLine>123 Somewhere St</streetAddressLine>
+            <city>Baltimore</city>
+            <state>MD</state>
+            <postalCode>21201</postalCode>
+            <country>US</country>
+          </addr>
+          <telecom use="WP" value="tel:555-777-0123" />
+          <telecom use="WP" value="mailto:provider@example.com" />
+          <telecom use="WP" value="fax:555-777-0987" />
+          <assignedPerson>
+            <name>
+              <given>Assigned</given>
+              <family>Amanda</family>
+              <suffix />
+            </name>
+          </assignedPerson>
+          <representedOrganization>
+            <id extension="TBDFacility#" root="2.16.840.1.113883.4.6" />
+            <name>Baltimore Urgent Care Clinic</name>
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </representedOrganization>
+        </assignedEntity>
+      </responsibleParty>
+      <location>
+        <healthCareFacility>
+          <id extension="1915" root="2.16.840.1.113883.4.6" />
+          <code code="OF" codeSystem="2.16.840.1.113883.5.111" codeSystemName="HL7RoleCode" displayName="Outpatient Facility" />
+          <location>
+            <name>Facility Name</name>
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </location>
+          <serviceProviderOrganization>
+            <id extension="8909" root="2.16.840.1.113883.4.6" />
+            <name>Service Provider Organization Name
+							Clinic</name>
+            <telecom use="WP" value="tel:555-777-0123" />
+            <telecom use="WP" value="fax:555-777-0987" />
+            <telecom use="WP" value="mailto: x@example.com" />
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </serviceProviderOrganization>
+        </healthCareFacility>
+      </location>
+    </encompassingEncounter>
+  </componentOf>
+  <component>
+    <structuredBody>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.22" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.22" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.22.1" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.22.1" />
+          <code code="46240-8" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="History of encounters" />
+          <title>Encounters</title>
+          <text>Stripped narrative for minimal test message.<footnote ID="ecr-refiner-46240-8-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>46240-8</td><td>Encounters Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; no matches found, narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="1.3.6.1.4.1.19376.1.5.3.1.3.4" />
+          <code code="10164-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="History of Present Illness" />
+          <title>History of Present Illness</title>
+          <text>Stripped narrative for minimal test message.<footnote ID="ecr-refiner-10164-2-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>10164-2</td><td>History of Present Illness Section</td><td>Yes</td><td>Keep original</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Narrative-only section; narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.38" />
+          <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.2.38" />
+          <id extension="CcdaMedicationsAdministered" root="2.16.840.1.113883.3.109.3.221.4.1.1.80210.2.2.1" />
+          <code code="29549-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="MEDICATION ADMINISTERED" />
+          <title>Medications Administered</title>
+          <text>Botulism immune globulin IV 100 mg administered at this visit.<footnote ID="ecr-refiner-29549-3-20261005202802"><paragraph><content styleCode="Bold"
+                  >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>29549-3</td><td>Medications Administered Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; no matches found, narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.1.1" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.1.1" extension="2014-06-09" />
+          <code code="10160-0" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Medications" />
+          <title>Medications</title>
+          <text>Botulism immune globulin IV ordered at this visit.<footnote ID="ecr-refiner-10160-0-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>10160-0</td><td>Medications Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; no matches found, narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.2.1" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.2.1" extension="2015-08-01" />
+          <code code="11369-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Immunizations" />
+          <title>Immunizations</title>
+          <text>No immunizations recorded.<footnote ID="ecr-refiner-11369-6-20261005202802"><paragraph><content styleCode="Bold">eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>11369-6</td><td>Immunizations Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; no matches found, narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.4.1" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.4.1" extension="2015-08-01" />
+          <code code="8716-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Vital Signs" />
+          <title>Vital Signs</title>
+          <text>Vital signs at visit.<footnote ID="ecr-refiner-8716-3-20261005202802"><paragraph><content styleCode="Bold">eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>8716-3</td><td>Vital Signs Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; no matches found, narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.5" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.5" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.5.1" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.5.1" />
+          <code code="11450-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Problem List" />
+          <title>Problem List</title>
+          <text>Hepatitis B (acute); jaundice; pregnancy; botulism; diplopia; dysphagia.<footnote ID="ecr-refiner-11450-4-20261005202802"><paragraph><content styleCode="Bold"
+                  >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>11450-4</td><td>Problem Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; matches found</td></tr></tbody></table></footnote></text>
+          <!-- eCR Refiner matched: value[66071002] 'Hepatitis B Virus Infection' (SNOMED CT) Entry match fired for: rule 1 (T1) [hl7:value] -->
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" extension="2015-08-01" />
+              <id root="499b93cc-c37e-4912-a344-467295c7fff5" />
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern" />
+              <statusCode code="active" />
+              <effectiveTime>
+                <low value="20261004" />
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01" />
+                  <id root="0ed55192-828b-4b25-b7f7-1c03f3235a42" />
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition" />
+                  <statusCode code="completed" />
+                  <effectiveTime>
+                    <low value="20261004" />
+                  </effectiveTime>
+                  <value xsi:type="CD" code="66071002" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Viral hepatitis type B (disorder)" />
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <!-- eCR Refiner matched: value[76795007] 'Acute type B viral hepatitis (disorder)' (SNOMED CT) Entry match fired for: rule 1 (T1) [hl7:value] -->
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" extension="2015-08-01" />
+              <id root="3d540056-6b52-42e7-b028-8ffd4c3bb79e" />
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern" />
+              <statusCode code="active" />
+              <effectiveTime>
+                <low value="20261004" />
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01" />
+                  <id root="b0fa9a05-f258-49d0-95c7-87cb30c4a6e7" />
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition" />
+                  <statusCode code="completed" />
+                  <effectiveTime>
+                    <low value="20261004" />
+                  </effectiveTime>
+                  <value xsi:type="CD" code="76795007" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Acute type B viral hepatitis (disorder)" />
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <!-- eCR Refiner matched: value[18165001] 'Jaundice (finding)' (SNOMED CT) Entry match fired for: rule 1 (T1) [hl7:value] -->
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" extension="2015-08-01" />
+              <id root="e7f3f13a-1b80-43c8-bfb8-4baed705f6db" />
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern" />
+              <statusCode code="active" />
+              <effectiveTime>
+                <low value="20261001" />
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01" />
+                  <id root="1265bb37-a848-43be-8c76-9f5c2d8a9b5a" />
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition" />
+                  <statusCode code="completed" />
+                  <effectiveTime>
+                    <low value="20261001" />
+                  </effectiveTime>
+                  <value xsi:type="CD" code="18165001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Jaundice (finding)" />
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <!-- eCR Refiner matched: value[77386006] 'Pregnancy (finding)' (SNOMED CT) Entry match fired for: rule 1 (T1) [hl7:value] -->
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.3" extension="2015-08-01" />
+              <id root="01772309-6ebe-4e01-8674-9807eb1f82dd" />
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern" />
+              <statusCode code="active" />
+              <effectiveTime>
+                <low value="20260806" />
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01" />
+                  <id root="c730644d-9f3e-489f-a71d-54508a186878" />
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition" />
+                  <statusCode code="completed" />
+                  <effectiveTime>
+                    <low value="20260806" />
+                  </effectiveTime>
+                  <value xsi:type="CD" code="77386006" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Pregnancy (finding)" />
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.12" />
+          <code code="29299-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Reason for visit" />
+          <title>Reason for visit</title>
+          <text>Stripped narrative for minimal test message.<footnote ID="ecr-refiner-29299-5-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>29299-5</td><td>Reason for Visit Section</td><td>Yes</td><td>Keep original</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Narrative-only section; narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="1.3.6.1.4.1.19376.1.5.3.1.1.13.2.1" />
+          <code code="10154-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Chief complaint Narrative - Reported" />
+          <title>Chief Complaint</title>
+          <text>Stripped narrative for minimal test message.<footnote ID="ecr-refiner-10154-3-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>10154-3</td><td>Chief Complaint Section</td><td>Yes</td><td>Keep original</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Narrative-only section; narrative retained</td></tr></tbody></table></footnote></text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.3" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.3" />
+          <templateId root="2.16.840.1.113883.10.20.22.2.3.1" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.3.1" />
+          <code code="30954-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Relevant diagnostic tests and/or laboratory data" />
+          <title>Results</title>
+          <text>HBsAg detected; HBV DNA detected; HBeAg detected; HBV core IgM detected; botulinum toxin detected (mouse bioassay); ALT 310 U/L; WBC 7.9 x10^3/uL.<footnote
+              ID="ecr-refiner-30954-2-20261005202802"><paragraph><content styleCode="Bold">eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>30954-2</td><td>Results Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; matches found</td></tr></tbody></table></footnote></text>
+          <!-- eCR Refiner matched: code[5195-3] 'Hepatitis B virus surface Ag [Presence] in Serum' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" extension="2015-08-01" />
+              <id root="6150d5ef-4ff1-43a5-ac3b-e208e375acad" />
+              <code code="5195-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus surface Ag [Presence] in Serum" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20261004" />
+                <high value="20261004" />
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" extension="2015-08-01" />
+                  <templateId root="2.16.840.1.113883.10.20.15.2.3.2" extension="2019-04-01" />
+                  <id root="67e0304d-977f-4604-84e5-8a507a374e53" />
+                  <code code="5195-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus surface Ag [Presence] in Serum" sdtc:valueSet="2.16.840.1.114222.4.11.7508"
+                    sdtc:valueSetVersion="2025-03-18" />
+                  <statusCode code="completed" />
+                  <effectiveTime value="20261004" />
+                  <value xsi:type="CD" code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" />
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <!-- eCR Refiner matched: code[29610-3] 'Hepatitis B virus DNA [Presence] in Serum or Plasma by NAA with probe detection' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" extension="2015-08-01" />
+              <id root="70631d1f-e0d9-439a-8a86-09c0ed39c5aa" />
+              <code code="29610-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus DNA [Presence] in Serum or Plasma by NAA with probe detection" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20261004" />
+                <high value="20261004" />
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" extension="2015-08-01" />
+                  <templateId root="2.16.840.1.113883.10.20.15.2.3.2" extension="2019-04-01" />
+                  <id root="81f2fcb6-d1f3-43e5-93ec-35f64e01f0a7" />
+                  <code code="29610-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus DNA [Presence] in Serum or Plasma by NAA with probe detection"
+                    sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18" />
+                  <statusCode code="completed" />
+                  <effectiveTime value="20261004" />
+                  <value xsi:type="CD" code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" />
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <!-- eCR Refiner matched: code[13954-3] 'Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" extension="2015-08-01" />
+              <id root="09dff096-c2df-4261-9d09-12fdf2876636" />
+              <code code="13954-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20261004" />
+                <high value="20261004" />
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" extension="2015-08-01" />
+                  <templateId root="2.16.840.1.113883.10.20.15.2.3.2" extension="2019-04-01" />
+                  <id root="77e29969-41b1-40cc-886f-6db01a8224fb" />
+                  <code code="13954-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay"
+                    sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18" />
+                  <statusCode code="completed" />
+                  <effectiveTime value="20261004" />
+                  <value xsi:type="CD" code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" />
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <!-- eCR Refiner matched: code[31204-1] 'Hepatitis B virus core IgM Ab [Presence] in Serum' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" extension="2015-08-01" />
+              <id root="7625eb12-ba18-48e8-a6b5-a3fb6540f6b5" />
+              <code code="31204-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus core IgM Ab [Presence] in Serum" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20261004" />
+                <high value="20261004" />
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" extension="2015-08-01" />
+                  <templateId root="2.16.840.1.113883.10.20.15.2.3.2" extension="2019-04-01" />
+                  <id root="bb9e3e40-985c-4217-9087-32037c363fb9" />
+                  <code code="31204-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus core IgM Ab [Presence] in Serum" sdtc:valueSet="2.16.840.1.114222.4.11.7508"
+                    sdtc:valueSetVersion="2025-03-18" />
+                  <statusCode code="completed" />
+                  <effectiveTime value="20261004" />
+                  <value xsi:type="CD" code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" />
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <!-- eCR Refiner matched: code[1742-6] 'Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" />
+              <templateId root="2.16.840.1.113883.10.20.22.4.1" extension="2015-08-01" />
+              <id root="e7171476-27fd-483d-b530-2794c5747c44" />
+              <code code="1742-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20261004" />
+                <high value="20261004" />
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" />
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2" extension="2015-08-01" />
+                  <id root="071eecaf-dea9-4867-a24a-e024969ecfab" />
+                  <code code="1742-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma" />
+                  <statusCode code="completed" />
+                  <effectiveTime value="20261004" />
+                  <value xsi:type="PQ" value="310" unit="U/L" />
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.17" />
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.17" />
+          <code code="29762-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Social History" />
+          <title>Social History</title>
+          <text>Tobacco use: never smoker. Patient is currently pregnant.<footnote ID="ecr-refiner-29762-2-20261005202802"><paragraph><content styleCode="Bold"
+                >eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"
+                      ><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>29762-2</td><td>Social History Section</td><td>Yes</td><td>Refine</td><td>Keep original</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; matches found</td></tr></tbody></table></footnote></text>
+          <!-- eCR Refiner matched: value[77386006] 'Pregnancy (finding)' (any code system) Entry match fired for: rule 1 (T3) [hl7:code] -->
+          <entry typeCode="DRIV">
+            <observation classCode="OBS" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.15.3.8" />
+              <id root="59543b2c-af20-4a90-a0a0-ed876d428717" />
+              <code code="ASSERTION" codeSystem="2.16.840.1.113883.5.4" codeSystemName="HL7ActCode" displayName="Assertion" />
+              <statusCode code="completed" />
+              <effectiveTime>
+                <low value="20260806" />
+              </effectiveTime>
+              <value xsi:type="CD" code="77386006" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Pregnancy (finding)" />
+              <entryRelationship typeCode="REFR">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.15.3.1" />
+                  <id root="f423e57c-7bde-47ec-9350-4b142e3acbaa" />
+                  <code code="11778-8" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Delivery date Estimated" />
+                  <statusCode code="completed" />
+                  <value xsi:type="TS" value="20270513" />
+                </observation>
+              </entryRelationship>
+            </observation>
+          </entry>
+        </section>
+      </component>
+    </structuredBody>
+  </component>
+</ClinicalDocument>

@@ -1,0 +1,776 @@
+<?xml-stylesheet type="text/xsl" href="CDAR2_eCR_eICR_DATA_AUG.xsl"?>
+<ClinicalDocument xmlns="urn:hl7-org:v3" xmlns:sdtc="urn:hl7-org:sdtc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <realmCode code="US"/>
+  <typeId extension="POCD_HD000040" root="2.16.840.1.113883.1.3"/>
+  <templateId root="2.16.840.1.113883.10.20.22.1.1"/>
+  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.1.1"/>
+  <templateId extension="2022-05-01" root="2.16.840.1.113883.10.20.15.2"/>
+  <id root="3dd285f2-643f-44f2-a917-dc9a808ff1b7"/>
+  <code code="55751-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Public Health Case Report"/>
+  <title>Initial Public Health Case Report</title>
+  <effectiveTime value="20261005150045-0400"/>
+  <confidentialityCode code="N" codeSystem="2.16.840.1.113883.5.25" displayName="Normal"/>
+  <languageCode code="en-US"/>
+  <setId extension="mtgl-204-402" root="1.2.840.114350.1.13.380.3.7.1.1"/>
+  <versionNumber value="1"/>
+  <recordTarget>
+    <patientRole>
+      <id extension="PT-470126" root="2.16.840.1.113883.19.5"/>
+      <addr use="H">
+        <streetAddressLine>123 Somewhere St</streetAddressLine>
+        <city>Baltimore</city>
+        <state>MD</state>
+        <postalCode>21201</postalCode>
+        <country>US</country>
+      </addr>
+      <telecom use="HP" value="tel:555-555-2003"/>
+      <telecom use="HP" value="mailto:janedoe@email.com"/>
+      <patient>
+        <name use="L">
+          <given>Jane</given>
+          <family>Doe</family>
+        </name>
+        <administrativeGenderCode code="F" codeSystem="2.16.840.1.113883.5.1" displayName="Female"/>
+        <birthTime value="19901002"/>
+        <sdtc:deceasedInd value="false"/>
+        <raceCode code="2076-8" codeSystem="2.16.840.1.113883.6.238" codeSystemName="Race &amp; Ethnicity - CDC" displayName="Native Hawaiian or other Pacific Islander"/>
+        <ethnicGroupCode code="2186-5" codeSystem="2.16.840.1.113883.6.238" codeSystemName="Race &amp; Ethnicity - CDC" displayName="Not Hispanic or Latino"/>
+        <languageCommunication>
+          <languageCode code="ace"/>
+          <preferenceInd value="true"/>
+        </languageCommunication>
+      </patient>
+    </patientRole>
+  </recordTarget>
+  <author>
+    <time value="20261005150045-0400"/>
+    <assignedAuthor>
+      <id extension="123" root="2.16.840.1.113883.3.72.5.20"/>
+      <addr use="WP">
+        <streetAddressLine nullFlavor="NA"/>
+        <city nullFlavor="NA"/>
+        <state nullFlavor="NA"/>
+        <postalCode nullFlavor="NA"/>
+        <country nullFlavor="NA"/>
+      </addr>
+      <telecom use="WP" value="tel:555-777-0123"/>
+      <assignedAuthoringDevice>
+        <manufacturerModelName displayName="TBD Device"/>
+        <softwareName>Test EHR Software</softwareName>
+      </assignedAuthoringDevice>
+      <representedOrganization>
+        <id extension="10" root="1.2.840.114350.1.13.306.3.7.2.696570"/>
+        <name>Primary Childrens</name>
+        <telecom nullFlavor="NA"/>
+        <addr use="WP">
+          <streetAddressLine nullFlavor="NA"/>
+          <city nullFlavor="NA"/>
+          <state nullFlavor="NA"/>
+          <postalCode nullFlavor="NA"/>
+          <country nullFlavor="NA"/>
+        </addr>
+      </representedOrganization>
+    </assignedAuthor>
+  </author>
+  <custodian>
+    <assignedCustodian>
+      <representedCustodianOrganization>
+        <id extension="TBDFacility#" root="2.16.840.1.113883.4.6"/>
+        <name>Baltimore Health Organization</name>
+        <telecom value="tel:555-555-5555"/>
+        <addr use="WP">
+          <streetAddressLine>123 Somewhere St</streetAddressLine>
+          <city>Baltimore</city>
+          <state>MD</state>
+          <postalCode>21201</postalCode>
+          <country>US</country>
+        </addr>
+      </representedCustodianOrganization>
+    </assignedCustodian>
+  </custodian>
+  <componentOf>
+    <encompassingEncounter>
+      <id extension="9937015" root="2.16.840.1.113883.19"/>
+      <code code="99213" codeSystem="2.16.840.1.113883.6.12" codeSystemName="CPT-4" displayName="Office outpatient visit 15 minutes">
+        <translation code="AMB" codeSystem="2.16.840.1.113883.5.4" codeSystemName="ActEncounterCode" displayName="ambulatory"/>
+      </code>
+      <effectiveTime>
+        <low value="20261004070000-0400"/>
+        <high value="20261004083000-0400"/>
+      </effectiveTime>
+      <responsibleParty>
+        <assignedEntity>
+          <id extension="66666666666" root="2.16.840.1.113883.4.6"/>
+          <addr use="H">
+            <streetAddressLine>123 Somewhere St</streetAddressLine>
+            <city>Baltimore</city>
+            <state>MD</state>
+            <postalCode>21201</postalCode>
+            <country>US</country>
+          </addr>
+          <telecom use="WP" value="tel:555-777-0123"/>
+          <telecom use="WP" value="mailto:provider@example.com"/>
+          <telecom use="WP" value="fax:555-777-0987"/>
+          <assignedPerson>
+            <name>
+              <given>Assigned</given>
+              <family>Amanda</family>
+              <suffix/>
+            </name>
+          </assignedPerson>
+          <representedOrganization>
+            <id extension="TBDFacility#" root="2.16.840.1.113883.4.6"/>
+            <name>Baltimore Urgent Care Clinic</name>
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </representedOrganization>
+        </assignedEntity>
+      </responsibleParty>
+      <location>
+        <healthCareFacility>
+          <id extension="1915" root="2.16.840.1.113883.4.6"/>
+          <code code="OF" codeSystem="2.16.840.1.113883.5.111" codeSystemName="HL7RoleCode" displayName="Outpatient Facility"/>
+          <location>
+            <name>Facility Name</name>
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </location>
+          <serviceProviderOrganization>
+            <id extension="8909" root="2.16.840.1.113883.4.6"/>
+            <name>Service Provider Organization Name
+							Clinic</name>
+            <telecom use="WP" value="tel:555-777-0123"/>
+            <telecom use="WP" value="fax:555-777-0987"/>
+            <telecom use="WP" value="mailto: x@example.com"/>
+            <addr use="WP">
+              <streetAddressLine>123 Somewhere St</streetAddressLine>
+              <city>Baltimore</city>
+              <state>MD</state>
+              <postalCode>21201</postalCode>
+              <country>US</country>
+            </addr>
+          </serviceProviderOrganization>
+        </healthCareFacility>
+      </location>
+    </encompassingEncounter>
+  </componentOf>
+  <component>
+    <structuredBody>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.22"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.22"/>
+          <templateId root="2.16.840.1.113883.10.20.22.2.22.1"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.22.1"/>
+          <code code="46240-8" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="History of encounters"/>
+          <title>Encounters</title>
+          <text>Stripped narrative for minimal test message.</text>
+          <entry typeCode="DRIV">
+            <encounter classCode="ENC" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.49"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.49"/>
+              <id root="fd7ee2ec-4d8e-4169-aeb6-836731cc7201"/>
+              <code code="99213" codeSystem="2.16.840.1.113883.6.12" codeSystemName="CPT-4" displayName="Office outpatient visit 15 minutes"/>
+              <effectiveTime value="20261004"/>
+            </encounter>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="1.3.6.1.4.1.19376.1.5.3.1.3.4"/>
+          <code code="10164-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="History of Present Illness"/>
+          <title>History of Present Illness</title>
+          <text>Stripped narrative for minimal test message.</text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.38"/>
+          <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.2.38"/>
+          <id extension="CcdaMedicationsAdministered" root="2.16.840.1.113883.3.109.3.221.4.1.1.80210.2.2.1"/>
+          <code code="29549-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="MEDICATION ADMINISTERED"/>
+          <title>Medications Administered</title>
+          <text>Botulism immune globulin IV 100 mg administered at this visit.</text>
+          <entry typeCode="DRIV">
+            <substanceAdministration classCode="SBADM" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.16"/>
+              <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.16"/>
+              <id root="336c497d-ad81-4d72-a4c1-598f7a59b95d"/>
+              <statusCode code="active"/>
+              <effectiveTime xsi:type="IVL_TS">
+                <low value="20261005"/>
+              </effectiveTime>
+              <routeCode code="C38276" codeSystem="2.16.840.1.113883.3.26.1.1" codeSystemName="NCI Thesaurus" displayName="Intravenous Route of Administration"/>
+              <doseQuantity unit="mg" value="100"/>
+              <consumable>
+                <manufacturedProduct classCode="MANU">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.23"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.23"/>
+                  <id root="3b1e2466-9161-4294-9463-22c1808fb2df"/>
+                  <manufacturedMaterial>
+                    <code code="544491" codeSystem="2.16.840.1.113883.6.88" codeSystemName="RxNorm" displayName="Botulism Immune Globulin IV Human 100 MG Injection"/>
+                  </manufacturedMaterial>
+                </manufacturedProduct>
+              </consumable>
+            </substanceAdministration>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.1.1"/>
+          <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.2.1.1"/>
+          <code code="10160-0" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Medications"/>
+          <title>Medications</title>
+          <text>Botulism immune globulin IV ordered at this visit.</text>
+          <entry typeCode="DRIV">
+            <substanceAdministration classCode="SBADM" moodCode="INT">
+              <templateId root="2.16.840.1.113883.10.20.22.4.16"/>
+              <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.16"/>
+              <id root="f912318d-c4e0-4322-ba57-21f118f6e73a"/>
+              <statusCode code="active"/>
+              <effectiveTime xsi:type="IVL_TS">
+                <low value="20261005"/>
+              </effectiveTime>
+              <routeCode code="C38276" codeSystem="2.16.840.1.113883.3.26.1.1" codeSystemName="NCI Thesaurus" displayName="Intravenous Route of Administration"/>
+              <doseQuantity unit="mg" value="100"/>
+              <consumable>
+                <manufacturedProduct classCode="MANU">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.23"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.23"/>
+                  <id root="b199df72-6cbb-4d09-adf3-2d0f41fdf5d4"/>
+                  <manufacturedMaterial>
+                    <code code="544491" codeSystem="2.16.840.1.113883.6.88" codeSystemName="RxNorm" displayName="Botulism Immune Globulin IV Human 100 MG Injection"/>
+                  </manufacturedMaterial>
+                </manufacturedProduct>
+              </consumable>
+            </substanceAdministration>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.2.1"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.2.1"/>
+          <code code="11369-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Immunizations"/>
+          <title>Immunizations</title>
+          <text>No immunizations recorded.</text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.4.1"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.4.1"/>
+          <code code="8716-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Vital Signs"/>
+          <title>Vital Signs</title>
+          <text>Vital signs at visit.</text>
+          <entry typeCode="DRIV">
+            <organizer classCode="CLUSTER" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.26"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.26"/>
+              <id root="ff7e5b27-d787-4bff-a2f9-cb218f90df8b"/>
+              <code code="46680005" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Vital signs">
+                <translation code="74728-7" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Vital signs, weight, height, head circumference, oxygen saturation and BMI panel"/>
+              </code>
+              <statusCode code="completed"/>
+              <effectiveTime value="20261004"/>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <id root="c53960aa-d6ee-48a2-92af-db7d27f68aec"/>
+                  <code code="8310-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Body temperature"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="Cel" value="37.6" xsi:type="PQ"/>
+                </observation>
+              </component>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <id root="1bcea46e-d804-4922-a85a-1b1da1c8f034"/>
+                  <code code="8867-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Heart rate"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="/min" value="84" xsi:type="PQ"/>
+                </observation>
+              </component>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <id root="0f8fb705-c9c8-415a-a7b4-47e5da4fe8dc"/>
+                  <code code="9279-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Respiratory rate"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="/min" value="16" xsi:type="PQ"/>
+                </observation>
+              </component>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <id root="8e28daf0-3067-475f-adc9-343d23c4aeb4"/>
+                  <code code="8480-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Systolic blood pressure"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="mm[Hg]" value="124" xsi:type="PQ"/>
+                </observation>
+              </component>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.27"/>
+                  <id root="1cd27d60-38a8-4b8c-bfb4-60ee3023f3b0"/>
+                  <code code="8462-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Diastolic blood pressure"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="mm[Hg]" value="78" xsi:type="PQ"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.5"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.5"/>
+          <templateId root="2.16.840.1.113883.10.20.22.2.5.1"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.5.1"/>
+          <code code="11450-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Problem List"/>
+          <title>Problem List</title>
+          <text>Hepatitis B (acute); jaundice; pregnancy; botulism; diplopia; dysphagia.</text>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="499b93cc-c37e-4912-a344-467295c7fff5"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261004"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="0ed55192-828b-4b25-b7f7-1c03f3235a42"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261004"/>
+                  </effectiveTime>
+                  <value code="66071002" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Viral hepatitis type B (disorder)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="3d540056-6b52-42e7-b028-8ffd4c3bb79e"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261004"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="b0fa9a05-f258-49d0-95c7-87cb30c4a6e7"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261004"/>
+                  </effectiveTime>
+                  <value code="76795007" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Acute type B viral hepatitis (disorder)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="e7f3f13a-1b80-43c8-bfb8-4baed705f6db"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261001"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="1265bb37-a848-43be-8c76-9f5c2d8a9b5a"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261001"/>
+                  </effectiveTime>
+                  <value code="18165001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Jaundice (finding)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="01772309-6ebe-4e01-8674-9807eb1f82dd"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20260806"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="c730644d-9f3e-489f-a71d-54508a186878"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20260806"/>
+                  </effectiveTime>
+                  <value code="77386006" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Pregnancy (finding)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="2bed06d0-3c0b-429b-84d7-d6760b6b67c6"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261004"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="5bce4f4c-1dee-4c3c-89e9-836ee36a536d"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261004"/>
+                  </effectiveTime>
+                  <value code="398565003" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Infection caused by Clostridium botulinum (disorder)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="3066c7b8-663f-49b6-9d22-5b984f89f69e"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261003"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="f15205ff-06c1-4c6a-8405-33552cd2d2f1"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261003"/>
+                  </effectiveTime>
+                  <value code="24982008" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Diplopia (disorder)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+          <entry typeCode="DRIV">
+            <act classCode="ACT" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.3"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.3"/>
+              <id root="e1249528-5983-4088-a6e7-0f0f00e9974e"/>
+              <code code="CONC" codeSystem="2.16.840.1.113883.5.6" codeSystemName="HL7ActClass" displayName="Concern"/>
+              <statusCode code="active"/>
+              <effectiveTime>
+                <low value="20261003"/>
+              </effectiveTime>
+              <entryRelationship typeCode="SUBJ">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.4"/>
+                  <id root="e4163862-14b0-4274-b26c-c4cc1b2a50c4"/>
+                  <code code="75323-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Condition"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime>
+                    <low value="20261003"/>
+                  </effectiveTime>
+                  <value code="40739000" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Dysphagia (disorder)" xsi:type="CD"/>
+                </observation>
+              </entryRelationship>
+            </act>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section nullFlavor="NI">
+          <templateId root="2.16.840.1.113883.10.20.22.2.12"/>
+          <code code="29299-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Reason for visit"/>
+          <title>Reason for visit</title>
+          <text>Stripped narrative for minimal test message.</text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="1.3.6.1.4.1.19376.1.5.3.1.1.13.2.1"/>
+          <code code="10154-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Chief complaint Narrative - Reported"/>
+          <title>Chief Complaint</title>
+          <text>Stripped narrative for minimal test message.</text>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.3"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.3"/>
+          <templateId root="2.16.840.1.113883.10.20.22.2.3.1"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.3.1"/>
+          <code code="30954-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Relevant diagnostic tests and/or laboratory data"/>
+          <title>Results</title>
+          <text>HBsAg detected; HBV DNA detected; HBeAg detected; HBV core IgM detected; botulinum toxin detected (mouse bioassay); ALT 310 U/L; WBC 7.9 x10^3/uL.</text>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="6150d5ef-4ff1-43a5-ac3b-e208e375acad"/>
+              <code code="5195-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus surface Ag [Presence] in Serum"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2019-04-01" root="2.16.840.1.113883.10.20.15.2.3.2"/>
+                  <id root="67e0304d-977f-4604-84e5-8a507a374e53"/>
+                  <code code="5195-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus surface Ag [Presence] in Serum" sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" xsi:type="CD"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="70631d1f-e0d9-439a-8a86-09c0ed39c5aa"/>
+              <code code="29610-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus DNA [Presence] in Serum or Plasma by NAA with probe detection"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2019-04-01" root="2.16.840.1.113883.10.20.15.2.3.2"/>
+                  <id root="81f2fcb6-d1f3-43e5-93ec-35f64e01f0a7"/>
+                  <code code="29610-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus DNA [Presence] in Serum or Plasma by NAA with probe detection" sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" xsi:type="CD"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="09dff096-c2df-4261-9d09-12fdf2876636"/>
+              <code code="13954-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2019-04-01" root="2.16.840.1.113883.10.20.15.2.3.2"/>
+                  <id root="77e29969-41b1-40cc-886f-6db01a8224fb"/>
+                  <code code="13954-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay" sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" xsi:type="CD"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="7625eb12-ba18-48e8-a6b5-a3fb6540f6b5"/>
+              <code code="31204-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus core IgM Ab [Presence] in Serum"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2019-04-01" root="2.16.840.1.113883.10.20.15.2.3.2"/>
+                  <id root="bb9e3e40-985c-4217-9087-32037c363fb9"/>
+                  <code code="31204-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Hepatitis B virus core IgM Ab [Presence] in Serum" sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" xsi:type="CD"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="f1345a80-d304-4340-84db-3e3d274ff167"/>
+              <code code="33696-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Clostridium botulinum toxin [Presence] in Unspecified specimen by Mouse bioassay"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2019-04-01" root="2.16.840.1.113883.10.20.15.2.3.2"/>
+                  <id root="913fbf19-40dc-455a-8920-3ab7d31eab2d"/>
+                  <code code="33696-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Clostridium botulinum toxin [Presence] in Unspecified specimen by Mouse bioassay" sdtc:valueSet="2.16.840.1.114222.4.11.7508" sdtc:valueSetVersion="2025-03-18"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value code="260373001" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Detected (qualifier value)" xsi:type="CD"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="e7171476-27fd-483d-b530-2794c5747c44"/>
+              <code code="1742-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <id root="071eecaf-dea9-4867-a24a-e024969ecfab"/>
+                  <code code="1742-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="U/L" value="310" xsi:type="PQ"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+          <entry typeCode="DRIV">
+            <organizer classCode="BATTERY" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.1"/>
+              <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.1"/>
+              <id root="2f6c3e3f-d787-432e-ae60-4d8280f1c899"/>
+              <code code="6690-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Leukocytes [#/volume] in Blood by Automated count"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20261004"/>
+                <high value="20261004"/>
+              </effectiveTime>
+              <component>
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.4.2"/>
+                  <id root="06967aec-783e-4230-ad80-99c7aa725a02"/>
+                  <code code="6690-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Leukocytes [#/volume] in Blood by Automated count"/>
+                  <statusCode code="completed"/>
+                  <effectiveTime value="20261004"/>
+                  <value unit="10*3/uL" value="7.9" xsi:type="PQ"/>
+                </observation>
+              </component>
+            </organizer>
+          </entry>
+        </section>
+      </component>
+      <component>
+        <section>
+          <templateId root="2.16.840.1.113883.10.20.22.2.17"/>
+          <templateId extension="2015-08-01" root="2.16.840.1.113883.10.20.22.2.17"/>
+          <code code="29762-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Social History"/>
+          <title>Social History</title>
+          <text>Tobacco use: never smoker. Patient is currently pregnant.</text>
+          <entry typeCode="DRIV">
+            <observation classCode="OBS" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.22.4.78"/>
+              <templateId extension="2014-06-09" root="2.16.840.1.113883.10.20.22.4.78"/>
+              <id root="c972d79a-40c3-4b43-8a18-e99d1559c8ee"/>
+              <code code="72166-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Tobacco smoking status NHIS"/>
+              <statusCode code="completed"/>
+              <effectiveTime value="20261004"/>
+              <value code="266919005" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Never smoked tobacco (finding)" xsi:type="CD"/>
+            </observation>
+          </entry>
+          <entry typeCode="DRIV">
+            <observation classCode="OBS" moodCode="EVN">
+              <templateId root="2.16.840.1.113883.10.20.15.3.8"/>
+              <id root="59543b2c-af20-4a90-a0a0-ed876d428717"/>
+              <code code="ASSERTION" codeSystem="2.16.840.1.113883.5.4" codeSystemName="HL7ActCode" displayName="Assertion"/>
+              <statusCode code="completed"/>
+              <effectiveTime>
+                <low value="20260806"/>
+              </effectiveTime>
+              <value code="77386006" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Pregnancy (finding)" xsi:type="CD"/>
+              <entryRelationship typeCode="REFR">
+                <observation classCode="OBS" moodCode="EVN">
+                  <templateId root="2.16.840.1.113883.10.20.15.3.1"/>
+                  <id root="f423e57c-7bde-47ec-9350-4b142e3acbaa"/>
+                  <code code="11778-8" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Delivery date Estimated"/>
+                  <statusCode code="completed"/>
+                  <value value="20270513" xsi:type="TS"/>
+                </observation>
+              </entryRelationship>
+            </observation>
+          </entry>
+        </section>
+      </component>
+    </structuredBody>
+  </component>
+</ClinicalDocument>

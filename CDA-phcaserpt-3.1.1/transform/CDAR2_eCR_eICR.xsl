@@ -58,20 +58,36 @@
   Revision History: 2021-12-02 Sarah Gaunt    - Remove legacy SVN version and author information after migration from HL7 GForge SVN to HL7 Github 
   Revision History: 2023-05-18 Sarah Gaunt    - Update to not display SSN if it is present
   Revision History: 2025-05-21 Sarah Gaunt    - Update to translate 3 character language codes
-  Revision History: 2026-11-24 Sarah Gaunt    - Trigger code entered-in-error flagging (eICR IG Vol 1, Trigger Code Templates): document banner,
+  Revision History: 2026-09-30 Sarah Gaunt    - Data augmentation flagging (eCR Data Augmentation IG):
+                                                - Document banner when the eICR carries the eICR Data Augmentation Header templateId or any
+                                                  data augmentation author (tools that processed the document, DiD header change flags,
+                                                  document lineage via relatedDocument, summary of flagged sections and entries)
+                                                - Section callout listing section-level Data Augmentation Author Participations and every
+                                                  clinical statement in the section that carries one (statement, code, value, operation, tool, time)
+                                                - Section narrative itself is never altered
+                                                - Table of contents badge on flagged sections
+                                                - Data augmentation tool authors are shown in the banner rather than under Author
+  Revision History: 2026-11-19 Sarah Gaunt    - Data augmentation flag table: show the product code (consumable or product) and dose/route for
+                                                flagged medication and supply entries, which have no code or value of their own.
+                                                Also: immunization label; subject observations for a flagged act and component
+                                                observations for a flagged organizer; TS, IVL, RTO, BL and multiple values; translation
+                                                when the primary code is null; id on nested section headings so banner links resolve
+  Revision History: 2026-11-19 Sarah Gaunt    - Trigger code entered-in-error flagging (eICR IG Vol 1, Trigger Code Templates): document banner,
                                                 section callout and table of contents badge for trigger code templates with negationInd="true"
                                                 (for medications and immunizations, the containing substanceAdministration).
-                                                negationInd="true" on non-trigger templates and on entryRelationship is not flagged.
-                                                Section narrative is never altered. Nested section headings and list items now carry an
-                                                id so that links from the banner and callouts resolve
+                                                negationInd="true" on non-trigger templates and on entryRelationship is not flagged
   Revision History: 2026-12-08 Sarah Gaunt    - Entered-in-error banner: reworded, more prominent heading, explains the EIE badge, and states
                                                 when the eICR does not identify the document it replaces. Planned immunization and planned
-                                                medication entries are labelled as such. A supply is not treated as entered in error
+                                                medication entries are labelled as such. A supply is no longer treated as entered in error
                                                 (CDA R2 does not define negationInd on supply; the IG names only the medication and
                                                 immunization activities)
   Revision History: 2026-12-10 Sarah Gaunt    - Patient name: when the name is a nullFlavor or absent, state that in place of the name
                                                 (e.g. "Patient name is unknown" for UNK) in the patient heading. Additional patient name elements
                                                 (second and later, e.g. use="A") are listed under the heading as "Other name". The heading shows every given name
+  Revision History: 2026-12-10 Sarah Gaunt    - eCR Refiner section notes: the footnote the Refiner appends to each section narrative
+                                                (footnote/@ID starting "ecr-refiner-") is shown as a section callout and summarised in the
+                                                data augmentation banner, instead of rendering inside the narrative. Entries preceded by an
+                                                "eCR Refiner matched:" comment are listed as retained
 
   This style sheet is based on a major revision of the original CDA XSL, which was made possible thanks to the contributions of:
   - Jingdong Li
@@ -117,6 +133,32 @@ limitations under the License.
     <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="javascript-injection-warning">WARNING: Javascript injection attempt detected in source CDA document.
         Terminating</xsl:variable>
     <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="malicious-content-warning">WARNING: Potentially malicious content found in CDA document.</xsl:variable>
+
+    <!-- ===== Data augmentation (eCR Data Augmentation IG) ===== -->
+    <!-- Data Augmentation Author Participation templateId root -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-template-root" select="'2.16.840.1.113883.10.20.15.2.4.10'" />
+    <!-- eICR Data Augmentation Header templateId root -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-header-template-root" select="'2.16.840.1.113883.10.20.15.2.1.3'" />
+    <!-- eCRDataAugmentation code system (Data Augmentation Tool, Data Augmentation Tool Operation, Data Augmentation Document Source) -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-code-system" select="'2.16.840.1.113883.10.20.15.2.7.1'" />
+    <!-- Header-level authors that are data augmentation tools (no functionCode: "this tool processed the document") -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-header-tool-authors"
+        select="/n1:ClinicalDocument/n1:author[not(n1:templateId/@root = $da-template-root)][n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName/@codeSystem = $da-code-system]" />
+    <!-- Header-level Data Augmentation Author Participations (DiD header change flags) -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-header-flag-authors"
+        select="/n1:ClinicalDocument/n1:author[n1:templateId/@root = $da-template-root]" />
+    <!-- Every clinical statement in the body that carries a Data Augmentation Author Participation -->
+    <!-- Notes the eCR Refiner appends to section narrative: section/text/footnote[@ID starts with 'ecr-refiner-'] -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-refiner-notes"
+        select="/n1:ClinicalDocument/n1:component/n1:structuredBody//n1:section/n1:text//n1:footnote[starts-with(@ID, 'ecr-refiner-')]" />
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-flagged-statements"
+        select="/n1:ClinicalDocument/n1:component/n1:structuredBody//n1:entry//*[n1:author/n1:templateId/@root = $da-template-root]" />
+    <!-- Every section that carries a Data Augmentation Author Participation or contains a flagged clinical statement -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-flagged-sections"
+        select="/n1:ClinicalDocument/n1:component/n1:structuredBody//n1:section[n1:author/n1:templateId/@root = $da-template-root or n1:entry//*[n1:author/n1:templateId/@root = $da-template-root]]" />
+    <!-- True when the document shows any sign of data augmentation -->
+    <xsl:variable xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-augmented"
+        select="boolean(/n1:ClinicalDocument/n1:templateId[@root = $da-header-template-root] or $da-header-tool-authors or $da-header-flag-authors or $da-flagged-sections)" />
 
     <!-- ===== Trigger code entered-in-error (eICR CDA IG R2 STU3.1.1) ===== -->
     <!-- Trigger code templates that define negationInd on themselves: Result Observation (.2), Problem Observation (.3),
@@ -196,6 +238,8 @@ limitations under the License.
                             <xsl:value-of select="$title" />
                         </h1>
                     </row>
+                    <!-- Data augmentation banner (only when the document has been augmented) -->
+                    <xsl:call-template name="da-banner" />
                     <!-- Trigger code entered-in-error banner (only when the document has one) -->
                     <xsl:call-template name="eie-banner" />
                     <!-- START display top portion of clinical document -->
@@ -263,6 +307,11 @@ limitations under the License.
                 <li>
                     <a class="cda-render lantana-toc" href="#cda-patient">DEMOGRAPHICS</a>
                 </li>
+                <xsl:if test="$da-augmented">
+                    <li>
+                        <a class="cda-render lantana-toc da-toc-link" href="#da-banner">DATA AUGMENTATION</a>
+                    </li>
+                </xsl:if>
                 <xsl:if test="$eie-statements">
                     <li>
                         <a class="cda-render lantana-toc eie-toc-link" href="#eie-banner">ENTERED IN ERROR</a>
@@ -278,6 +327,11 @@ limitations under the License.
                             <li>
                                 <a class="cda-render lantana-toc" href="#{generate-id(.)}">
                                     <xsl:value-of select="." />
+                                    <!-- badge on sections that carry data augmentation flags (including nested sections) -->
+                                    <xsl:if test="..//n1:author/n1:templateId/@root = $da-template-root or ..//n1:text//n1:footnote[starts-with(@ID, 'ecr-refiner-')]">
+                                        <xsl:text> </xsl:text>
+                                        <span class="da-badge" title="This section contains data augmentation flags">DA</span>
+                                    </xsl:if>
                                     <!-- badge on sections that contain a trigger code entered in error (including nested sections) -->
                                     <xsl:if test="..//n1:entry//*[count(. | $eie-statements) = count($eie-statements)]">
                                         <xsl:text> </xsl:text>
@@ -360,10 +414,12 @@ limitations under the License.
     </xsl:template>
     <!-- author -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="author">
-        <xsl:if test="n1:author">
+        <!-- SG 2026-09-30: data augmentation tool authors (softwareName from eCRDataAugmentation, or Data Augmentation
+             Author Participation templateId) are rendered in the data augmentation banner, not here -->
+        <xsl:if test="n1:author[not(n1:templateId/@root = $da-template-root)][not(n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName/@codeSystem = $da-code-system)]">
             <div class="header container-fluid">
                 <!-- SG: removed assignedAuthor from for-each to grab time, then added back in inside loop -->
-                <xsl:for-each select="n1:author">
+                <xsl:for-each select="n1:author[not(n1:templateId/@root = $da-template-root)][not(n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName/@codeSystem = $da-code-system)]">
                     <!-- Author -->
                     <div class="container-fluid">
                         <!-- Author Name-->
@@ -1514,6 +1570,9 @@ limitations under the License.
                 <xsl:with-param name="title" select="n1:title" />
             </xsl:call-template>
             <xsl:call-template name="section-author" />
+            <!-- data augmentation flags for this section and its entries -->
+            <xsl:call-template name="da-section-flags" />
+            <xsl:call-template name="da-refiner-section" />
             <!-- trigger codes entered in error in this section -->
             <xsl:call-template name="eie-section-flags" />
             <xsl:call-template name="section-text" />
@@ -1536,12 +1595,13 @@ limitations under the License.
 
     <!-- section author -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="section-author">
-        <xsl:if test="count(n1:author) &gt; 0">
+        <!-- SG 2026-09-30: Data Augmentation Author Participations are rendered by da-section-flags, not as section authors -->
+        <xsl:if test="count(n1:author[not(n1:templateId/@root = $da-template-root)]) &gt; 0">
             <div class="section-author">
                 <span class="emphasis">
                     <xsl:text>Section Author: </xsl:text>
                 </span>
-                <xsl:for-each select="n1:author/n1:assignedAuthor">
+                <xsl:for-each select="n1:author[not(n1:templateId/@root = $da-template-root)]/n1:assignedAuthor">
                     <xsl:choose>
                         <xsl:when test="n1:assignedPerson/n1:name">
                             <xsl:call-template name="show-name">
@@ -1580,10 +1640,12 @@ limitations under the License.
     <!-- nested component/section -->
     <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="nestedSection">
         <xsl:param name="margin" />
-        <!-- id so that links from the entered-in-error banner resolve -->
         <h4 id="{generate-id(n1:title)}">
             <xsl:value-of select="n1:title" />
         </h4>
+        <!-- data augmentation flags for this nested section and its entries -->
+        <xsl:call-template name="da-section-flags" />
+        <xsl:call-template name="da-refiner-section" />
         <!-- trigger codes entered in error in this nested section -->
         <xsl:call-template name="eie-section-flags" />
         <div class="nested-section" style="margin-left : {$margin}em;">
@@ -1596,8 +1658,1075 @@ limitations under the License.
         </xsl:for-each>
     </xsl:template>
     <!-- ===================================================================== -->
+    <!-- Data augmentation flagging (eCR Data Augmentation IG)                  -->
+    <!-- SG 2026-09-30                                                          -->
+    <!--                                                                        -->
+    <!-- Section narrative (section/text) is the content signed off by the      -->
+    <!-- reporting clinician and is never altered by the augmentation tools, so -->
+    <!-- it is rendered unchanged. Flags are rendered from the Data             -->
+    <!-- Augmentation Author Participations (templateId 2.4.10) and the         -->
+    <!-- header-level tool authors, at the level where each flag sits:          -->
+    <!--   - document banner: tools that processed the document, DiD header     -->
+    <!--     change flags, document lineage, summary of flagged sections        -->
+    <!--   - section callout: section-level flags and each flagged clinical     -->
+    <!--     statement in the section                                           -->
+    <!-- ===================================================================== -->
+
+    <!-- Document banner -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-banner">
+        <xsl:if test="$da-augmented">
+            <div class="da-banner container-fluid" id="da-banner">
+                <h2 class="da-banner-title">
+                    <span class="da-badge da-badge-large">DA</span>
+                    <xsl:text> Data augmented document</xsl:text>
+                </h2>
+                <p class="da-banner-text">
+                    <xsl:text>This eICR was processed by one or more data augmentation tools after it left the reporting organization. </xsl:text>
+                    <xsl:choose>
+                        <xsl:when test="$da-refiner-notes">
+                            <xsl:text>The tools add or change coded data and header data. In this document the eCR Refiner also added a note to the narrative of each section it processed; the rest of the section narrative is the original content. </xsl:text>
+                        </xsl:when>
+                        <xsl:otherwise>
+                            <xsl:text>The tools add or change coded data and header data only. Section narrative is the original content and has not been changed. </xsl:text>
+                        </xsl:otherwise>
+                    </xsl:choose>
+                    <xsl:text>Each affected section carries a callout listing what was flagged.</xsl:text>
+                </p>
+
+                <!-- Processing: header-level tool authors and DiD header change flags -->
+                <xsl:if test="$da-header-tool-authors or $da-header-flag-authors">
+                    <h3 class="da-subtitle">Processing</h3>
+                    <div class="table-responsive">
+                        <table class="table table-condensed da-table">
+                            <thead>
+                                <tr>
+                                    <th>Tool</th>
+                                    <th>Time</th>
+                                    <th>Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <xsl:for-each select="$da-header-tool-authors | $da-header-flag-authors">
+                                    <tr>
+                                        <td>
+                                            <xsl:call-template name="da-tool-name">
+                                                <xsl:with-param name="softwareName" select="n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="show-time">
+                                                <xsl:with-param name="datetime" select="n1:time" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:choose>
+                                                <xsl:when test="n1:functionCode">
+                                                    <xsl:call-template name="da-operation-name">
+                                                        <xsl:with-param name="functionCode" select="n1:functionCode" />
+                                                    </xsl:call-template>
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                                    <xsl:text>Document processed</xsl:text>
+                                                </xsl:otherwise>
+                                            </xsl:choose>
+                                        </td>
+                                    </tr>
+                                </xsl:for-each>
+                            </tbody>
+                        </table>
+                    </div>
+                </xsl:if>
+
+                <!-- Body changes: summary with links to the flagged sections -->
+                <h3 class="da-subtitle">Body changes</h3>
+                <xsl:choose>
+                    <xsl:when test="$da-flagged-sections">
+                        <p class="da-banner-text">
+                            <xsl:value-of select="count($da-flagged-sections)" />
+                            <xsl:choose>
+                                <xsl:when test="count($da-flagged-sections) = 1"> section</xsl:when>
+                                <xsl:otherwise> sections</xsl:otherwise>
+                            </xsl:choose>
+                            <xsl:text> and </xsl:text>
+                            <xsl:value-of select="count($da-flagged-statements)" />
+                            <xsl:choose>
+                                <xsl:when test="count($da-flagged-statements) = 1"> coded entry</xsl:when>
+                                <xsl:otherwise> coded entries</xsl:otherwise>
+                            </xsl:choose>
+                            <xsl:text> carry data augmentation flags:</xsl:text>
+                        </p>
+                        <ul class="da-section-list">
+                            <xsl:for-each select="$da-flagged-sections">
+                                <li>
+                                    <a href="#{generate-id(n1:title)}">
+                                        <xsl:choose>
+                                            <xsl:when test="string-length(n1:title) &gt; 0">
+                                                <xsl:value-of select="n1:title" />
+                                            </xsl:when>
+                                            <xsl:otherwise>
+                                                <xsl:call-template name="show-code">
+                                                    <xsl:with-param name="code" select="n1:code" />
+                                                </xsl:call-template>
+                                            </xsl:otherwise>
+                                        </xsl:choose>
+                                    </a>
+                                    <xsl:text>: </xsl:text>
+                                    <xsl:call-template name="da-section-summary" />
+                                </li>
+                            </xsl:for-each>
+                        </ul>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <p class="da-banner-text">No section-level or entry-level data augmentation flags (Data Augmentation Author Participations) are present in this document.</p>
+                    </xsl:otherwise>
+                </xsl:choose>
+
+                <!-- eCR Refiner section notes -->
+                <xsl:call-template name="da-refiner-banner" />
+
+                <!-- Document lineage: this document and every relatedDocument -->
+                <h3 class="da-subtitle">Document lineage</h3>
+                <div class="table-responsive">
+                    <table class="table table-condensed da-table">
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Source</th>
+                                <th>Identifier</th>
+                                <th>Set ID</th>
+                                <th>Version</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <xsl:for-each select="n1:relatedDocument">
+                                <tr>
+                                    <td>
+                                        <xsl:choose>
+                                            <xsl:when test="@typeCode = 'XFRM'">Input document</xsl:when>
+                                            <xsl:when test="@typeCode = 'RPLC'">Replaced document</xsl:when>
+                                            <xsl:when test="@typeCode = 'APND'">Appended to document</xsl:when>
+                                            <xsl:otherwise>
+                                                <xsl:text>Related document (</xsl:text>
+                                                <xsl:value-of select="@typeCode" />
+                                                <xsl:text>)</xsl:text>
+                                            </xsl:otherwise>
+                                        </xsl:choose>
+                                    </td>
+                                    <td>
+                                        <xsl:call-template name="da-source-name">
+                                            <xsl:with-param name="name" select="n1:parentDocument/n1:id/@assigningAuthorityName" />
+                                        </xsl:call-template>
+                                    </td>
+                                    <td>
+                                        <xsl:for-each select="n1:parentDocument/n1:id">
+                                            <xsl:call-template name="da-show-instance-id">
+                                                <xsl:with-param name="id" select="." />
+                                            </xsl:call-template>
+                                            <xsl:if test="position() != last()">
+                                                <br />
+                                            </xsl:if>
+                                        </xsl:for-each>
+                                    </td>
+                                    <td>
+                                        <xsl:call-template name="da-show-instance-id">
+                                            <xsl:with-param name="id" select="n1:parentDocument/n1:setId" />
+                                        </xsl:call-template>
+                                    </td>
+                                    <td>
+                                        <xsl:value-of select="n1:parentDocument/n1:versionNumber/@value" />
+                                    </td>
+                                </tr>
+                            </xsl:for-each>
+                            <tr>
+                                <td class="da-op">This document</td>
+                                <td>
+                                    <xsl:call-template name="da-source-name">
+                                        <xsl:with-param name="name" select="n1:id/@assigningAuthorityName" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:call-template name="da-show-instance-id">
+                                        <xsl:with-param name="id" select="n1:id" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:call-template name="da-show-instance-id">
+                                        <xsl:with-param name="id" select="n1:setId" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:value-of select="n1:versionNumber/@value" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- One-line summary of the flags in a section (used in the banner list). Context: section -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-section-summary">
+        <xsl:variable name="section-flags" select="n1:author[n1:templateId/@root = $da-template-root]" />
+        <xsl:variable name="entry-flags" select="n1:entry//*[n1:author/n1:templateId/@root = $da-template-root]" />
+        <xsl:for-each select="$section-flags">
+            <xsl:call-template name="da-operation-name">
+                <xsl:with-param name="functionCode" select="n1:functionCode" />
+            </xsl:call-template>
+            <xsl:text> (</xsl:text>
+            <xsl:call-template name="da-tool-name">
+                <xsl:with-param name="softwareName" select="n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName" />
+            </xsl:call-template>
+            <xsl:text>)</xsl:text>
+            <xsl:if test="position() != last()">
+                <xsl:text>; </xsl:text>
+            </xsl:if>
+        </xsl:for-each>
+        <xsl:if test="$section-flags and $entry-flags">
+            <xsl:text>; </xsl:text>
+        </xsl:if>
+        <xsl:if test="$entry-flags">
+            <xsl:value-of select="count($entry-flags)" />
+            <xsl:choose>
+                <xsl:when test="count($entry-flags) = 1"> flagged coded entry</xsl:when>
+                <xsl:otherwise> flagged coded entries</xsl:otherwise>
+            </xsl:choose>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- ===================================================================== -->
+    <!-- eCR Refiner section notes                                              -->
+    <!-- SG 2026-12-10                                                          -->
+    <!--                                                                        -->
+    <!-- The eCR Refiner currently reports what it did to each section by       -->
+    <!-- appending a footnote to the section narrative:                         -->
+    <!--   section/text/footnote[@ID = 'ecr-refiner-{section LOINC}-{time}']    -->
+    <!-- holding a one-row table (Section (LOINC), Section Name, Included,      -->
+    <!-- Coded data, Narrative data, Config Version, Source, Outcome). It also  -->
+    <!-- leaves an XML comment "eCR Refiner matched: ..." immediately before    -->
+    <!-- each entry it retained. It does not add section-level or entry-level   -->
+    <!-- Data Augmentation Author Participations.                               -->
+    <!--                                                                        -->
+    <!-- The footnote is lifted out of the narrative and shown as a section     -->
+    <!-- callout, so that the narrative reads as the reporting organization     -->
+    <!-- wrote it. Table cells are found by column heading, not position.       -->
+    <!-- ===================================================================== -->
+
+    <!-- The Refiner footnote is rendered by da-refiner-section, not inside the narrative -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" match="n1:footnote[starts-with(@ID, 'ecr-refiner-')]" priority="2" />
+
+    <!-- Value of one column of a Refiner note, looked up by its heading -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-refiner-cell">
+        <xsl:param name="note" />
+        <xsl:param name="col" />
+        <xsl:variable name="th" select="$note//n1:thead/n1:tr[1]/n1:th[normalize-space(.) = $col][1]" />
+        <xsl:if test="$th">
+            <xsl:variable name="idx" select="count($th/preceding-sibling::n1:th) + 1" />
+            <xsl:value-of select="normalize-space($note//n1:tbody/n1:tr[1]/n1:td[$idx])" />
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Section callout. Context: section -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-refiner-section">
+        <xsl:variable name="note" select="(n1:text//n1:footnote[starts-with(@ID, 'ecr-refiner-')])[1]" />
+        <xsl:if test="$note">
+            <!-- entries the Refiner retained: those immediately preceded by its "matched" comment -->
+            <xsl:variable name="kept" select="n1:entry[starts-with(normalize-space(preceding-sibling::node()[not(self::text())][1][self::comment()]), 'eCR Refiner matched:')]" />
+            <div class="da-callout">
+                <div class="da-callout-title">
+                    <span class="da-badge">DA</span>
+                    <xsl:text> eCR Refiner report for this section</xsl:text>
+                </div>
+                <xsl:choose>
+                    <xsl:when test="$note//n1:thead/n1:tr/n1:th and $note//n1:tbody/n1:tr/n1:td">
+                        <div class="table-responsive">
+                            <table class="table table-condensed da-table">
+                                <thead>
+                                    <tr>
+                                        <th>Outcome</th>
+                                        <th>Coded data</th>
+                                        <th>Narrative data</th>
+                                        <th>Included</th>
+                                        <th>Configuration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="da-op">
+                                            <xsl:call-template name="da-refiner-cell">
+                                                <xsl:with-param name="note" select="$note" />
+                                                <xsl:with-param name="col" select="'Outcome'" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="da-refiner-cell">
+                                                <xsl:with-param name="note" select="$note" />
+                                                <xsl:with-param name="col" select="'Coded data'" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="da-refiner-cell">
+                                                <xsl:with-param name="note" select="$note" />
+                                                <xsl:with-param name="col" select="'Narrative data'" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="da-refiner-cell">
+                                                <xsl:with-param name="note" select="$note" />
+                                                <xsl:with-param name="col" select="'Included'" />
+                                            </xsl:call-template>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="da-refiner-cell">
+                                                <xsl:with-param name="note" select="$note" />
+                                                <xsl:with-param name="col" select="'Config Version'" />
+                                            </xsl:call-template>
+                                            <xsl:variable name="source">
+                                                <xsl:call-template name="da-refiner-cell">
+                                                    <xsl:with-param name="note" select="$note" />
+                                                    <xsl:with-param name="col" select="'Source'" />
+                                                </xsl:call-template>
+                                            </xsl:variable>
+                                            <xsl:if test="string-length($source) &gt; 0">
+                                                <br />
+                                                <span class="da-muted">
+                                                    <xsl:value-of select="$source" />
+                                                </span>
+                                            </xsl:if>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <!-- not the expected table: show the note as the Refiner wrote it -->
+                        <div class="da-refiner-raw">
+                            <xsl:apply-templates select="$note/node()" />
+                        </div>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <p class="da-banner-text">
+                    <xsl:choose>
+                        <xsl:when test="n1:entry">
+                            <xsl:value-of select="count(n1:entry)" />
+                            <xsl:choose>
+                                <xsl:when test="count(n1:entry) = 1"> coded entry is</xsl:when>
+                                <xsl:otherwise> coded entries are</xsl:otherwise>
+                            </xsl:choose>
+                            <xsl:text> present in this section</xsl:text>
+                            <xsl:if test="$kept">
+                                <xsl:text>; </xsl:text>
+                                <xsl:value-of select="count($kept)" />
+                                <xsl:text> marked by the eCR Refiner as matched and retained</xsl:text>
+                            </xsl:if>
+                            <xsl:text>.</xsl:text>
+                        </xsl:when>
+                        <xsl:otherwise>This section has no coded entries.</xsl:otherwise>
+                    </xsl:choose>
+                    <xsl:if test="@nullFlavor">
+                        <xsl:text> The section is marked nullFlavor </xsl:text>
+                        <xsl:value-of select="@nullFlavor" />
+                        <xsl:text>.</xsl:text>
+                    </xsl:if>
+                    <xsl:text> The narrative below may describe items that are not in the coded entries.</xsl:text>
+                </p>
+                <xsl:if test="$kept">
+                    <div class="table-responsive">
+                        <table class="table table-condensed da-table">
+                            <thead>
+                                <tr>
+                                    <th>Retained coded entry</th>
+                                    <th>Code</th>
+                                    <th>Value</th>
+                                    <th>Matched on</th>
+                                    <th>Rule</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <xsl:for-each select="$kept">
+                                    <xsl:variable name="c" select="normalize-space(substring-after(normalize-space(preceding-sibling::comment()[1]), 'eCR Refiner matched:'))" />
+                                    <tr>
+                                        <xsl:for-each select="*[not(self::n1:templateId)][1]">
+                                            <td>
+                                                <xsl:call-template name="da-statement-type" />
+                                            </td>
+                                            <td>
+                                                <xsl:call-template name="da-show-cd">
+                                                    <xsl:with-param name="cd" select="n1:code" />
+                                                </xsl:call-template>
+                                            </td>
+                                            <td>
+                                                <xsl:call-template name="da-show-value" />
+                                            </td>
+                                        </xsl:for-each>
+                                        <td>
+                                            <xsl:choose>
+                                                <xsl:when test="contains($c, ' Entry match fired for:')">
+                                                    <xsl:value-of select="substring-before($c, ' Entry match fired for:')" />
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                                    <xsl:value-of select="$c" />
+                                                </xsl:otherwise>
+                                            </xsl:choose>
+                                        </td>
+                                        <td>
+                                            <xsl:value-of select="normalize-space(substring-after($c, 'Entry match fired for:'))" />
+                                        </td>
+                                    </tr>
+                                </xsl:for-each>
+                            </tbody>
+                        </table>
+                    </div>
+                </xsl:if>
+            </div>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Banner block: one row per section that carries a Refiner note. Context: ClinicalDocument -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-refiner-banner">
+        <xsl:if test="$da-refiner-notes">
+            <h3 class="da-subtitle">eCR Refiner section report</h3>
+            <p class="da-banner-text">
+                <xsl:text>The eCR Refiner recorded what it did to </xsl:text>
+                <xsl:value-of select="count($da-refiner-notes)" />
+                <xsl:choose>
+                    <xsl:when test="count($da-refiner-notes) = 1"> section</xsl:when>
+                    <xsl:otherwise> sections</xsl:otherwise>
+                </xsl:choose>
+                <xsl:text> in a note it added to each section's narrative. Each note is shown in the section's callout instead of within the narrative.</xsl:text>
+            </p>
+            <div class="table-responsive">
+                <table class="table table-condensed da-table">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Outcome</th>
+                            <th>Coded data</th>
+                            <th>Narrative data</th>
+                            <th>Coded entries now</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <xsl:for-each select="$da-refiner-notes">
+                            <xsl:variable name="section" select="ancestor::n1:section[1]" />
+                            <tr>
+                                <td>
+                                    <a href="#{generate-id($section/n1:title)}">
+                                        <xsl:value-of select="$section/n1:title" />
+                                    </a>
+                                </td>
+                                <td>
+                                    <xsl:call-template name="da-refiner-cell">
+                                        <xsl:with-param name="note" select="." />
+                                        <xsl:with-param name="col" select="'Outcome'" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:call-template name="da-refiner-cell">
+                                        <xsl:with-param name="note" select="." />
+                                        <xsl:with-param name="col" select="'Coded data'" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:call-template name="da-refiner-cell">
+                                        <xsl:with-param name="note" select="." />
+                                        <xsl:with-param name="col" select="'Narrative data'" />
+                                    </xsl:call-template>
+                                </td>
+                                <td>
+                                    <xsl:value-of select="count($section/n1:entry)" />
+                                    <xsl:if test="$section/@nullFlavor">
+                                        <xsl:text> (section nullFlavor </xsl:text>
+                                        <xsl:value-of select="$section/@nullFlavor" />
+                                        <xsl:text>)</xsl:text>
+                                    </xsl:if>
+                                </td>
+                            </tr>
+                        </xsl:for-each>
+                    </tbody>
+                </table>
+            </div>
+        </xsl:if>
+    </xsl:template>
+    <!-- ===== end eCR Refiner section notes ===== -->
+
+    <!-- Section callout: section-level flags and flagged clinical statements. Context: section -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-section-flags">
+        <xsl:variable name="section-flags" select="n1:author[n1:templateId/@root = $da-template-root]" />
+        <xsl:variable name="entry-flags" select="n1:entry//*[n1:author/n1:templateId/@root = $da-template-root]" />
+        <xsl:if test="$section-flags or $entry-flags">
+            <div class="da-callout">
+                <div class="da-callout-title">
+                    <span class="da-badge">DA</span>
+                    <xsl:text> Data augmentation flags in this section</xsl:text>
+                </div>
+                <!-- section-level flags -->
+                <xsl:if test="$section-flags">
+                    <ul class="da-flag-list">
+                        <xsl:for-each select="$section-flags">
+                            <li>
+                                <span class="da-op">
+                                    <xsl:call-template name="da-operation-name">
+                                        <xsl:with-param name="functionCode" select="n1:functionCode" />
+                                    </xsl:call-template>
+                                </span>
+                                <xsl:text> by </xsl:text>
+                                <xsl:call-template name="da-tool-name">
+                                    <xsl:with-param name="softwareName" select="n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName" />
+                                </xsl:call-template>
+                                <xsl:if test="n1:time/@value">
+                                    <xsl:text> at </xsl:text>
+                                    <xsl:call-template name="show-time">
+                                        <xsl:with-param name="datetime" select="n1:time" />
+                                    </xsl:call-template>
+                                </xsl:if>
+                                <xsl:text> (applies to the whole section)</xsl:text>
+                            </li>
+                        </xsl:for-each>
+                    </ul>
+                </xsl:if>
+                <!-- entry-level flags: one row per flagged clinical statement -->
+                <xsl:if test="$entry-flags">
+                    <div class="table-responsive">
+                        <table class="table table-condensed da-table">
+                            <thead>
+                                <tr>
+                                    <th>Coded entry</th>
+                                    <th>Code</th>
+                                    <th>Value</th>
+                                    <th>Operation</th>
+                                    <th>Tool</th>
+                                    <th>Time</th>
+                                    <th>Narrative</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <xsl:for-each select="$entry-flags">
+                                    <tr>
+                                        <td>
+                                            <xsl:call-template name="da-statement-type" />
+                                            <xsl:if test="n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value">
+                                                <br />
+                                                <span class="da-muted">
+                                                    <xsl:call-template name="formatDateTime">
+                                                        <xsl:with-param name="date" select="(n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value)[1]" />
+                                                    </xsl:call-template>
+                                                </span>
+                                            </xsl:if>
+                                        </td>
+                                        <td>
+                                            <!-- SG 2026-11-19: a medication (substanceAdministration) or supply carries its product in
+                                                 consumable or product rather than in code; show that when the statement has no code -->
+                                            <xsl:choose>
+                                                <xsl:when test="not(n1:code) and n1:consumable/n1:manufacturedProduct/n1:manufacturedMaterial/n1:code">
+                                                    <xsl:call-template name="da-show-cd">
+                                                        <xsl:with-param name="cd" select="n1:consumable/n1:manufacturedProduct/n1:manufacturedMaterial/n1:code" />
+                                                    </xsl:call-template>
+                                                </xsl:when>
+                                                <xsl:when test="not(n1:code) and n1:product/n1:manufacturedProduct/n1:manufacturedMaterial/n1:code">
+                                                    <xsl:call-template name="da-show-cd">
+                                                        <xsl:with-param name="cd" select="n1:product/n1:manufacturedProduct/n1:manufacturedMaterial/n1:code" />
+                                                    </xsl:call-template>
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                                    <xsl:call-template name="da-show-cd">
+                                                        <xsl:with-param name="cd" select="n1:code" />
+                                                    </xsl:call-template>
+                                                </xsl:otherwise>
+                                            </xsl:choose>
+                                        </td>
+                                        <td>
+                                            <xsl:call-template name="da-show-value" />
+                                        </td>
+                                        <td>
+                                            <xsl:for-each select="n1:author[n1:templateId/@root = $da-template-root]">
+                                                <span class="da-op">
+                                                    <xsl:call-template name="da-operation-name">
+                                                        <xsl:with-param name="functionCode" select="n1:functionCode" />
+                                                    </xsl:call-template>
+                                                </span>
+                                                <xsl:if test="position() != last()">
+                                                    <br />
+                                                </xsl:if>
+                                            </xsl:for-each>
+                                        </td>
+                                        <td>
+                                            <xsl:for-each select="n1:author[n1:templateId/@root = $da-template-root]">
+                                                <xsl:call-template name="da-tool-name">
+                                                    <xsl:with-param name="softwareName" select="n1:assignedAuthor/n1:assignedAuthoringDevice/n1:softwareName" />
+                                                </xsl:call-template>
+                                                <xsl:if test="position() != last()">
+                                                    <br />
+                                                </xsl:if>
+                                            </xsl:for-each>
+                                        </td>
+                                        <td>
+                                            <xsl:for-each select="n1:author[n1:templateId/@root = $da-template-root]">
+                                                <xsl:call-template name="show-time">
+                                                    <xsl:with-param name="datetime" select="n1:time" />
+                                                </xsl:call-template>
+                                                <xsl:if test="position() != last()">
+                                                    <br />
+                                                </xsl:if>
+                                            </xsl:for-each>
+                                        </td>
+                                        <td>
+                                            <!-- links to narrative items this statement references (text, code/originalText, value/originalText), without repeats -->
+                                            <xsl:variable name="ref-text" select="string(n1:text/n1:reference/@value)" />
+                                            <xsl:variable name="ref-code" select="string(n1:code/n1:originalText/n1:reference/@value)" />
+                                            <xsl:variable name="ref-value" select="string(n1:value/n1:originalText/n1:reference/@value)" />
+                                            <xsl:if test="starts-with($ref-text, '#')">
+                                                <a href="{$ref-text}" class="da-narrative-link" title="Go to the narrative item this coded entry refers to">
+                                                    <xsl:value-of select="substring-after($ref-text, '#')" />
+                                                </a>
+                                            </xsl:if>
+                                            <xsl:if test="starts-with($ref-code, '#') and $ref-code != $ref-text">
+                                                <xsl:if test="starts-with($ref-text, '#')">
+                                                    <xsl:text>, </xsl:text>
+                                                </xsl:if>
+                                                <a href="{$ref-code}" class="da-narrative-link" title="Go to the narrative item this coded entry refers to">
+                                                    <xsl:value-of select="substring-after($ref-code, '#')" />
+                                                </a>
+                                            </xsl:if>
+                                            <xsl:if test="starts-with($ref-value, '#') and $ref-value != $ref-text and $ref-value != $ref-code">
+                                                <xsl:if test="starts-with($ref-text, '#') or starts-with($ref-code, '#')">
+                                                    <xsl:text>, </xsl:text>
+                                                </xsl:if>
+                                                <a href="{$ref-value}" class="da-narrative-link" title="Go to the narrative item this coded entry refers to">
+                                                    <xsl:value-of select="substring-after($ref-value, '#')" />
+                                                </a>
+                                            </xsl:if>
+                                        </td>
+                                    </tr>
+                                </xsl:for-each>
+                            </tbody>
+                        </table>
+                    </div>
+                </xsl:if>
+            </div>
+        </xsl:if>
+    </xsl:template>
+
+    <!-- Operation name from Data Augmentation Tool Operation (2.16.840.1.113883.10.20.15.2.5.15).
+         Value set print name first, then displayName in the instance, then the code -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-operation-name">
+        <xsl:param name="functionCode" />
+        <xsl:variable name="c" select="$functionCode/@code" />
+        <xsl:choose>
+            <xsl:when test="$c = 'code-text-to-code'">Code: text to code</xsl:when>
+            <xsl:when test="$c = 'value-text-to-code'">Value: text to code</xsl:when>
+            <xsl:when test="$c = 'value-text-to-code-st'">Value: text to code (original data type string)</xsl:when>
+            <xsl:when test="$c = 'new'">New data</xsl:when>
+            <xsl:when test="$c = 'data-selected'">Data selected</xsl:when>
+            <xsl:when test="$c = 'section-nulled'">Section nulled</xsl:when>
+            <xsl:when test="$c = 'rr-filtering'">Reportability Response filtering</xsl:when>
+            <xsl:when test="$c = 'time-based-filter'">Time based filter</xsl:when>
+            <xsl:when test="$c = 'entry-filter'">Entry filter</xsl:when>
+            <xsl:when test="$c = 'section-filter'">Section filter</xsl:when>
+            <xsl:when test="$c = 'code-match-retain'">Code match retain</xsl:when>
+            <xsl:when test="$c = 'display-name-insertion'">Display name insertion</xsl:when>
+            <xsl:when test="$c = 'did-patient-deceased'">DiD flagged header change: patient deceased status set to true</xsl:when>
+            <xsl:when test="$c = 'did-patient-birthTime'">DiD flagged header change: patient date of birth corrected</xsl:when>
+            <xsl:when test="$c = 'did-patient-name'">DiD flagged header change: patient name changed</xsl:when>
+            <xsl:when test="$c = 'did-encounter-closeTime'">DiD flagged header change: encounter close time set or changed</xsl:when>
+            <xsl:when test="$c = 'did-header'">DiD flagged header change</xsl:when>
+            <xsl:when test="$c = 'did-no-actionable-change'">DiD processed: no actionable change detected</xsl:when>
+            <xsl:when test="$c = 'did-no-change'">DiD processed: no change detected</xsl:when>
+            <xsl:when test="$c = 'did-add-detected'">DiD addition detected</xsl:when>
+            <xsl:when test="$c = 'did-update-detected'">DiD update detected</xsl:when>
+            <xsl:when test="$functionCode/@displayName">
+                <xsl:value-of select="$functionCode/@displayName" />
+            </xsl:when>
+            <xsl:when test="$c">
+                <xsl:value-of select="$c" />
+            </xsl:when>
+            <xsl:otherwise>Unspecified operation</xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Tool name from Data Augmentation Tool (2.16.840.1.113883.10.20.15.2.5.16) -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-tool-name">
+        <xsl:param name="softwareName" />
+        <xsl:variable name="c" select="$softwareName/@code" />
+        <xsl:choose>
+            <xsl:when test="$c = 'text-to-code'">Text-to-Code</xsl:when>
+            <xsl:when test="$c = 'query-connector'">Query Connector</xsl:when>
+            <xsl:when test="$c = 'ecr-refiner'">eCR Refiner</xsl:when>
+            <xsl:when test="$c = 'document-differencing'">Difference in Documents (DiD)</xsl:when>
+            <xsl:when test="$softwareName/@displayName">
+                <xsl:value-of select="$softwareName/@displayName" />
+            </xsl:when>
+            <xsl:when test="$c">
+                <xsl:value-of select="$c" />
+            </xsl:when>
+            <xsl:otherwise>Unknown tool</xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Document source from Data Augmentation Document Source (2.16.840.1.113883.10.20.15.2.5.14), as used in id/@assigningAuthorityName -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-source-name">
+        <xsl:param name="name" />
+        <xsl:choose>
+            <xsl:when test="$name = 'original-document'">Original document (reporting organization)</xsl:when>
+            <xsl:when test="$name = 'text-to-code'">Text-to-Code</xsl:when>
+            <xsl:when test="$name = 'query-connector'">Query Connector</xsl:when>
+            <xsl:when test="$name = 'ecr-refiner'">eCR Refiner</xsl:when>
+            <xsl:when test="$name = 'document-differencing'">Difference in Documents (DiD)</xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$name" />
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Instance identifier as root[^extension] -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-show-instance-id">
+        <xsl:param name="id" />
+        <xsl:choose>
+            <xsl:when test="$id/@nullFlavor and not($id/@root)">
+                <span class="da-muted">
+                    <xsl:text>not available (</xsl:text>
+                    <xsl:value-of select="$id/@nullFlavor" />
+                    <xsl:text>)</xsl:text>
+                </span>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$id/@root" />
+                <xsl:if test="$id/@extension">
+                    <xsl:text>^</xsl:text>
+                    <xsl:value-of select="$id/@extension" />
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Clinical statement type. Context: the clinical statement element -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-statement-type">
+        <xsl:variable name="n" select="local-name()" />
+        <xsl:choose>
+            <xsl:when test="$n = 'observation'">Observation</xsl:when>
+            <xsl:when test="$n = 'procedure'">Procedure</xsl:when>
+            <!-- Planned Immunization Activity (.120), Immunization Activity (.52), or any substanceAdministration whose
+                 product is an Immunization Medication Information (.54) or its trigger code template (.38) -->
+            <xsl:when test="$n = 'substanceAdministration' and n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.120'">Planned immunization</xsl:when>
+            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.52' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.54' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.38')">
+                <xsl:choose>
+                    <xsl:when test="@moodCode and @moodCode != 'EVN'">Planned immunization</xsl:when>
+                    <xsl:otherwise>Immunization</xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- Planned Medication Activity (.42) or any other substanceAdministration not in event mood -->
+            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.42' or (@moodCode and @moodCode != 'EVN'))">Planned medication</xsl:when>
+            <xsl:when test="$n = 'substanceAdministration'">Medication</xsl:when>
+            <xsl:when test="$n = 'supply'">Supply</xsl:when>
+            <xsl:when test="$n = 'encounter'">Encounter</xsl:when>
+            <xsl:when test="$n = 'act'">Act</xsl:when>
+            <xsl:when test="$n = 'organizer'">Organizer</xsl:when>
+            <xsl:when test="$n = 'regionOfInterest'">Region of interest</xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$n" />
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:choose>
+            <xsl:when test="count(. | $eie-statements) = count($eie-statements)">
+                <xsl:text> (trigger code entered in error)</xsl:text>
+            </xsl:when>
+            <xsl:when test="@negationInd = 'true'">
+                <xsl:text> (negated)</xsl:text>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Coded element: originalText or displayName, followed by code and code system name when a code is present -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-show-cd">
+        <xsl:param name="cd" />
+        <xsl:choose>
+            <xsl:when test="not($cd)">
+                <span class="da-muted">none</span>
+            </xsl:when>
+            <xsl:when test="$cd/@code = 'ASSERTION' and $cd/@codeSystem = '2.16.840.1.113883.5.4'">
+                <xsl:text>Assertion</xsl:text>
+            </xsl:when>
+            <xsl:when test="$cd/@nullFlavor and not($cd/@code)">
+                <!-- SG 2026-11-19: show the translation when the primary code is null -->
+                <xsl:choose>
+                    <xsl:when test="$cd/n1:translation/@code">
+                        <xsl:call-template name="da-show-cd">
+                            <xsl:with-param name="cd" select="$cd/n1:translation[@code][1]" />
+                        </xsl:call-template>
+                        <xsl:text> </xsl:text>
+                        <span class="da-muted">
+                            <xsl:text>(translation; primary code nullFlavor </xsl:text>
+                            <xsl:value-of select="$cd/@nullFlavor" />
+                            <xsl:text>)</xsl:text>
+                        </span>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <span class="da-muted">
+                            <xsl:text>nullFlavor </xsl:text>
+                            <xsl:value-of select="$cd/@nullFlavor" />
+                        </span>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:if test="$cd/n1:originalText">
+                    <xsl:text>: </xsl:text>
+                    <xsl:value-of select="normalize-space($cd/n1:originalText)" />
+                </xsl:if>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:choose>
+                    <xsl:when test="$cd/@displayName">
+                        <xsl:value-of select="$cd/@displayName" />
+                    </xsl:when>
+                    <xsl:when test="normalize-space($cd/n1:originalText) != ''">
+                        <xsl:value-of select="normalize-space($cd/n1:originalText)" />
+                    </xsl:when>
+                </xsl:choose>
+                <xsl:if test="$cd/@code">
+                    <xsl:text> </xsl:text>
+                    <span class="da-code">
+                        <xsl:value-of select="$cd/@code" />
+                        <xsl:choose>
+                            <xsl:when test="$cd/@codeSystemName">
+                                <xsl:text> (</xsl:text>
+                                <xsl:value-of select="$cd/@codeSystemName" />
+                                <xsl:text>)</xsl:text>
+                            </xsl:when>
+                            <xsl:when test="$cd/@codeSystem">
+                                <xsl:text> (</xsl:text>
+                                <xsl:call-template name="da-code-system-name">
+                                    <xsl:with-param name="oid" select="$cd/@codeSystem" />
+                                </xsl:call-template>
+                                <xsl:text>)</xsl:text>
+                            </xsl:when>
+                        </xsl:choose>
+                    </span>
+                </xsl:if>
+                <xsl:if test="$cd/n1:translation/@code">
+                    <br />
+                    <span class="da-muted">
+                        <xsl:text>translation: </xsl:text>
+                        <xsl:for-each select="$cd/n1:translation[@code]">
+                            <xsl:value-of select="@displayName" />
+                            <xsl:text> </xsl:text>
+                            <xsl:value-of select="@code" />
+                            <xsl:if test="@codeSystemName">
+                                <xsl:text> (</xsl:text>
+                                <xsl:value-of select="@codeSystemName" />
+                                <xsl:text>)</xsl:text>
+                            </xsl:if>
+                            <xsl:if test="position() != last()">
+                                <xsl:text>; </xsl:text>
+                            </xsl:if>
+                        </xsl:for-each>
+                    </span>
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- Value of a clinical statement. Context: the clinical statement element -->
+    <!-- Value of a clinical statement. Context: the clinical statement element.
+         SG 2026-11-19: handles every value shape seen in eICR (CD, PQ, IVL_PQ, TS, IVL_TS, BL, INT, REAL, ST, ED, RTO,
+         several value elements), and statements that carry their content elsewhere: a medication's dose and route,
+         a supply's quantity, an act's subject observation (Problem Concern, Encounter Diagnosis, Allergy Concern) and
+         an organizer's component observations. Nested statements that carry their own flag have their own row and are
+         not repeated here. -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-show-value">
+        <xsl:choose>
+            <xsl:when test="n1:value">
+                <xsl:for-each select="n1:value">
+                    <xsl:call-template name="da-show-any" />
+                    <xsl:if test="position() != last()">
+                        <br />
+                    </xsl:if>
+                </xsl:for-each>
+            </xsl:when>
+            <!-- medication or immunization: dose and route -->
+            <xsl:when test="self::n1:substanceAdministration and (n1:doseQuantity/@value or n1:routeCode)">
+                <xsl:if test="n1:doseQuantity/@value">
+                    <xsl:text>Dose </xsl:text>
+                    <xsl:value-of select="n1:doseQuantity/@value" />
+                    <xsl:if test="n1:doseQuantity/@unit">
+                        <xsl:text> </xsl:text>
+                        <xsl:value-of select="n1:doseQuantity/@unit" />
+                    </xsl:if>
+                </xsl:if>
+                <xsl:if test="n1:routeCode">
+                    <xsl:if test="n1:doseQuantity/@value">
+                        <xsl:text>, </xsl:text>
+                    </xsl:if>
+                    <xsl:call-template name="show-code">
+                        <xsl:with-param name="code" select="n1:routeCode" />
+                    </xsl:call-template>
+                </xsl:if>
+            </xsl:when>
+            <!-- supply: quantity -->
+            <xsl:when test="self::n1:supply and n1:quantity/@value">
+                <xsl:text>Quantity </xsl:text>
+                <xsl:value-of select="n1:quantity/@value" />
+                <xsl:if test="n1:quantity/@unit">
+                    <xsl:text> </xsl:text>
+                    <xsl:value-of select="n1:quantity/@unit" />
+                </xsl:if>
+            </xsl:when>
+            <!-- act (concern, encounter diagnosis): the subject observations, unless they have their own row -->
+            <xsl:when test="self::n1:act and n1:entryRelationship[@typeCode = 'SUBJ']/n1:observation[not(n1:author/n1:templateId/@root = $da-template-root)]">
+                <xsl:for-each select="n1:entryRelationship[@typeCode = 'SUBJ']/n1:observation[not(n1:author/n1:templateId/@root = $da-template-root)]">
+                    <xsl:call-template name="da-show-nested-observation" />
+                    <xsl:if test="position() != last()">
+                        <br />
+                    </xsl:if>
+                </xsl:for-each>
+            </xsl:when>
+            <!-- organizer: the component observations, unless they have their own row -->
+            <xsl:when test="self::n1:organizer and n1:component/n1:observation[not(n1:author/n1:templateId/@root = $da-template-root)]">
+                <xsl:for-each select="n1:component/n1:observation[not(n1:author/n1:templateId/@root = $da-template-root)]">
+                    <xsl:call-template name="da-show-nested-observation" />
+                    <xsl:if test="position() != last()">
+                        <br />
+                    </xsl:if>
+                </xsl:for-each>
+            </xsl:when>
+            <xsl:otherwise>
+                <span class="da-muted">none</span>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- One nested observation as "code: value". Context: the observation -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-show-nested-observation">
+        <xsl:choose>
+            <xsl:when test="n1:value">
+                <xsl:if test="(n1:code/@displayName or n1:code/n1:originalText) and not(n1:code/@code = ../../n1:code/@code)">
+                    <xsl:call-template name="da-show-cd">
+                        <xsl:with-param name="cd" select="n1:code" />
+                    </xsl:call-template>
+                    <xsl:text>: </xsl:text>
+                </xsl:if>
+                <xsl:for-each select="n1:value">
+                    <xsl:call-template name="da-show-any" />
+                    <xsl:if test="position() != last()">
+                        <xsl:text>; </xsl:text>
+                    </xsl:if>
+                </xsl:for-each>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:call-template name="da-show-cd">
+                    <xsl:with-param name="cd" select="n1:code" />
+                </xsl:call-template>
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:choose>
+            <xsl:when test="count(. | $eie-statements) = count($eie-statements)">
+                <xsl:text> (trigger code entered in error)</xsl:text>
+            </xsl:when>
+            <xsl:when test="@negationInd = 'true'">
+                <xsl:text> (negated)</xsl:text>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:template>
+
+    <!-- One ANY-typed element (value, or a low/high bound). Context: the element -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-show-any">
+        <xsl:variable name="t" select="@xsi:type" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" />
+        <xsl:choose>
+            <!-- coded -->
+            <xsl:when test="@code or n1:originalText or (@nullFlavor and not(n1:low or n1:high or n1:numerator))">
+                <xsl:call-template name="da-show-cd">
+                    <xsl:with-param name="cd" select="." />
+                </xsl:call-template>
+            </xsl:when>
+            <!-- point in time (a low/high bound of an IVL_TS has no xsi:type of its own; detect it from the parent) -->
+            <xsl:when test="(($t = 'TS') or (not($t) and ../@xsi:type = 'IVL_TS')) and @value" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <xsl:call-template name="formatDateTime">
+                    <xsl:with-param name="date" select="@value" />
+                </xsl:call-template>
+            </xsl:when>
+            <!-- boolean -->
+            <xsl:when test="$t = 'BL' and @value = 'true'">Yes</xsl:when>
+            <xsl:when test="$t = 'BL' and @value = 'false'">No</xsl:when>
+            <!-- quantity, integer, real -->
+            <xsl:when test="@value">
+                <xsl:value-of select="@value" />
+                <xsl:if test="@unit">
+                    <xsl:text> </xsl:text>
+                    <xsl:value-of select="@unit" />
+                </xsl:if>
+            </xsl:when>
+            <!-- interval -->
+            <xsl:when test="n1:low or n1:high">
+                <xsl:choose>
+                    <xsl:when test="n1:low">
+                        <xsl:for-each select="n1:low">
+                            <xsl:call-template name="da-show-any" />
+                        </xsl:for-each>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>?</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:text> to </xsl:text>
+                <xsl:choose>
+                    <xsl:when test="n1:high">
+                        <xsl:for-each select="n1:high">
+                            <xsl:call-template name="da-show-any" />
+                        </xsl:for-each>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>?</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- ratio -->
+            <xsl:when test="n1:numerator">
+                <xsl:for-each select="n1:numerator">
+                    <xsl:call-template name="da-show-any" />
+                </xsl:for-each>
+                <xsl:text> / </xsl:text>
+                <xsl:for-each select="n1:denominator">
+                    <xsl:call-template name="da-show-any" />
+                </xsl:for-each>
+            </xsl:when>
+            <!-- text (ST, ED) -->
+            <xsl:when test="normalize-space(.) != ''">
+                <xsl:value-of select="normalize-space(.)" />
+            </xsl:when>
+            <xsl:otherwise>
+                <span class="da-muted">none</span>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <!-- Common code system names, used when the instance omits codeSystemName -->
+    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="da-code-system-name">
+        <xsl:param name="oid" />
+        <xsl:choose>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.96'">SNOMED CT</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.1'">LOINC</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.88'">RxNorm</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.90'">ICD-10-CM</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.103'">ICD-9-CM</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.12'">CPT</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.12.292'">CVX</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.238'">CDC Race and Ethnicity</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.4'">HL7 ActCode</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.6'">HL7 ActClass</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.83'">HL7 ObservationInterpretation</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.1008'">HL7 NullFlavor</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.5.111'">HL7 RoleCode</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.3.26.1.1'">NCI Thesaurus</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.6.8'">UCUM</xsl:when>
+            <xsl:when test="$oid = '2.16.840.1.113883.10.20.15.2.7.1'">eCRDataAugmentation</xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$oid" />
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:template>
+    <!-- ===== end data augmentation flagging ===== -->
+
+    <!-- ===================================================================== -->
     <!-- Trigger code entered-in-error flagging                                 -->
-    <!-- SG 2026-11-24                                                          -->
+    <!-- SG 2026-11-19                                                          -->
     <!--                                                                        -->
     <!-- eICR CDA IG R2 STU3.1.1, Vol 1 "Trigger Code Templates" and the        -->
     <!-- "Entered-in-error" paragraph on each trigger code template in Vol 2:   -->
@@ -1655,8 +2784,8 @@ limitations under the License.
                                     <xsl:text>, </xsl:text>
                                 </xsl:if>
                                 <xsl:text>document </xsl:text>
-                                <span class="eie-code">
-                                    <xsl:call-template name="eie-show-instance-id">
+                                <span class="da-code">
+                                    <xsl:call-template name="da-show-instance-id">
                                         <xsl:with-param name="id" select="n1:id[1]" />
                                     </xsl:call-template>
                                 </span>
@@ -1676,8 +2805,8 @@ limitations under the License.
                                         <xsl:text> of </xsl:text>
                                     </xsl:if>
                                     <xsl:text>document set </xsl:text>
-                                    <span class="eie-code">
-                                        <xsl:call-template name="eie-show-instance-id">
+                                    <span class="da-code">
+                                        <xsl:call-template name="da-show-instance-id">
                                             <xsl:with-param name="id" select="/n1:ClinicalDocument/n1:setId" />
                                         </xsl:call-template>
                                     </span>
@@ -1749,10 +2878,10 @@ limitations under the License.
                                 <xsl:variable name="candidates" select="$product-code | $product-code/n1:translation | n1:value | n1:value/n1:translation | n1:code | n1:code/n1:translation" />
                                 <tr>
                                     <td>
-                                        <xsl:call-template name="eie-statement-type" />
+                                        <xsl:call-template name="da-statement-type" />
                                         <xsl:if test="n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value">
                                             <br />
-                                            <span class="eie-muted">
+                                            <span class="da-muted">
                                                 <xsl:call-template name="formatDateTime">
                                                     <xsl:with-param name="date" select="(n1:effectiveTime/@value | n1:effectiveTime/n1:low/@value)[1]" />
                                                 </xsl:call-template>
@@ -1765,22 +2894,22 @@ limitations under the License.
                                     <td class="eie-code-cell">
                                         <xsl:choose>
                                             <xsl:when test="$candidates[@sdtc:valueSet]">
-                                                <xsl:call-template name="eie-show-cd">
+                                                <xsl:call-template name="da-show-cd">
                                                     <xsl:with-param name="cd" select="$candidates[@sdtc:valueSet][1]" />
                                                 </xsl:call-template>
                                             </xsl:when>
                                             <xsl:when test="$product-code">
-                                                <xsl:call-template name="eie-show-cd">
+                                                <xsl:call-template name="da-show-cd">
                                                     <xsl:with-param name="cd" select="$product-code[1]" />
                                                 </xsl:call-template>
                                             </xsl:when>
                                             <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.3' and n1:value">
-                                                <xsl:call-template name="eie-show-cd">
+                                                <xsl:call-template name="da-show-cd">
                                                     <xsl:with-param name="cd" select="n1:value[1]" />
                                                 </xsl:call-template>
                                             </xsl:when>
                                             <xsl:otherwise>
-                                                <xsl:call-template name="eie-show-cd">
+                                                <xsl:call-template name="da-show-cd">
                                                     <xsl:with-param name="cd" select="n1:code" />
                                                 </xsl:call-template>
                                             </xsl:otherwise>
@@ -1792,14 +2921,14 @@ limitations under the License.
                                                 <xsl:value-of select="$candidates[@sdtc:valueSet][1]/@sdtc:valueSetVersion" />
                                             </xsl:when>
                                             <xsl:otherwise>
-                                                <span class="eie-muted">not stated</span>
+                                                <span class="da-muted">not stated</span>
                                             </xsl:otherwise>
                                         </xsl:choose>
                                     </td>
                                     <td>
                                         <xsl:variable name="ref" select="string(n1:text/n1:reference/@value)" />
                                         <xsl:if test="starts-with($ref, '#')">
-                                            <a href="{$ref}" class="eie-narrative-link" title="Go to the narrative item this coded entry refers to">
+                                            <a href="{$ref}" class="da-narrative-link" title="Go to the narrative item this coded entry refers to">
                                                 <xsl:value-of select="substring-after($ref, '#')" />
                                             </a>
                                         </xsl:if>
@@ -1828,171 +2957,6 @@ limitations under the License.
             <xsl:when test="n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.46'">Trigger Code Procedure Activity Observation</xsl:when>
             <xsl:when test="$product-templates = '2.16.840.1.113883.10.20.15.2.3.38'">Trigger Code Immunization Medication Information (in this entry)</xsl:when>
             <xsl:when test="$product-templates = '2.16.840.1.113883.10.20.15.2.3.36'">Trigger Code Medication Information (in this entry)</xsl:when>
-        </xsl:choose>
-    </xsl:template>
-    <!-- Helpers for the entered-in-error callout: clinical statement type, coded element display,
-         instance identifier display, common code system names -->
-    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-statement-type">
-        <xsl:variable name="n" select="local-name()" />
-        <xsl:choose>
-            <xsl:when test="$n = 'observation'">Observation</xsl:when>
-            <xsl:when test="$n = 'procedure'">Procedure</xsl:when>
-            <!-- Planned Immunization Activity (.120), Immunization Activity (.52), or any substanceAdministration whose
-                 product is an Immunization Medication Information (.54) or its trigger code template (.38) -->
-            <xsl:when test="$n = 'substanceAdministration' and n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.120'">Planned immunization</xsl:when>
-            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.52' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.54' or n1:consumable/n1:manufacturedProduct/n1:templateId/@root = '2.16.840.1.113883.10.20.15.2.3.38')">
-                <xsl:choose>
-                    <xsl:when test="@moodCode and @moodCode != 'EVN'">Planned immunization</xsl:when>
-                    <xsl:otherwise>Immunization</xsl:otherwise>
-                </xsl:choose>
-            </xsl:when>
-            <!-- Planned Medication Activity (.42) or any other substanceAdministration not in event mood -->
-            <xsl:when test="$n = 'substanceAdministration' and (n1:templateId/@root = '2.16.840.1.113883.10.20.22.4.42' or (@moodCode and @moodCode != 'EVN'))">Planned medication</xsl:when>
-            <xsl:when test="$n = 'substanceAdministration'">Medication</xsl:when>
-            <xsl:when test="$n = 'supply'">Supply</xsl:when>
-            <xsl:when test="$n = 'encounter'">Encounter</xsl:when>
-            <xsl:when test="$n = 'act'">Act</xsl:when>
-            <xsl:when test="$n = 'organizer'">Organizer</xsl:when>
-            <xsl:when test="$n = 'regionOfInterest'">Region of interest</xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="$n" />
-            </xsl:otherwise>
-        </xsl:choose>
-        <xsl:choose>
-            <xsl:when test="count(. | $eie-statements) = count($eie-statements)">
-                <xsl:text> (trigger code entered in error)</xsl:text>
-            </xsl:when>
-            <xsl:when test="@negationInd = 'true'">
-                <xsl:text> (negated)</xsl:text>
-            </xsl:when>
-        </xsl:choose>
-    </xsl:template>
-    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-show-cd">
-        <xsl:param name="cd" />
-        <xsl:choose>
-            <xsl:when test="not($cd)">
-                <span class="eie-muted">none</span>
-            </xsl:when>
-            <xsl:when test="$cd/@code = 'ASSERTION' and $cd/@codeSystem = '2.16.840.1.113883.5.4'">
-                <xsl:text>Assertion</xsl:text>
-            </xsl:when>
-            <xsl:when test="$cd/@nullFlavor and not($cd/@code)">
-                <!-- SG 2026-11-19: show the translation when the primary code is null -->
-                <xsl:choose>
-                    <xsl:when test="$cd/n1:translation/@code">
-                        <xsl:call-template name="eie-show-cd">
-                            <xsl:with-param name="cd" select="$cd/n1:translation[@code][1]" />
-                        </xsl:call-template>
-                        <xsl:text> </xsl:text>
-                        <span class="eie-muted">
-                            <xsl:text>(translation; primary code nullFlavor </xsl:text>
-                            <xsl:value-of select="$cd/@nullFlavor" />
-                            <xsl:text>)</xsl:text>
-                        </span>
-                    </xsl:when>
-                    <xsl:otherwise>
-                        <span class="eie-muted">
-                            <xsl:text>nullFlavor </xsl:text>
-                            <xsl:value-of select="$cd/@nullFlavor" />
-                        </span>
-                    </xsl:otherwise>
-                </xsl:choose>
-                <xsl:if test="$cd/n1:originalText">
-                    <xsl:text>: </xsl:text>
-                    <xsl:value-of select="normalize-space($cd/n1:originalText)" />
-                </xsl:if>
-            </xsl:when>
-            <xsl:otherwise>
-                <xsl:choose>
-                    <xsl:when test="$cd/@displayName">
-                        <xsl:value-of select="$cd/@displayName" />
-                    </xsl:when>
-                    <xsl:when test="normalize-space($cd/n1:originalText) != ''">
-                        <xsl:value-of select="normalize-space($cd/n1:originalText)" />
-                    </xsl:when>
-                </xsl:choose>
-                <xsl:if test="$cd/@code">
-                    <xsl:text> </xsl:text>
-                    <span class="eie-code">
-                        <xsl:value-of select="$cd/@code" />
-                        <xsl:choose>
-                            <xsl:when test="$cd/@codeSystemName">
-                                <xsl:text> (</xsl:text>
-                                <xsl:value-of select="$cd/@codeSystemName" />
-                                <xsl:text>)</xsl:text>
-                            </xsl:when>
-                            <xsl:when test="$cd/@codeSystem">
-                                <xsl:text> (</xsl:text>
-                                <xsl:call-template name="eie-code-system-name">
-                                    <xsl:with-param name="oid" select="$cd/@codeSystem" />
-                                </xsl:call-template>
-                                <xsl:text>)</xsl:text>
-                            </xsl:when>
-                        </xsl:choose>
-                    </span>
-                </xsl:if>
-                <xsl:if test="$cd/n1:translation/@code">
-                    <br />
-                    <span class="eie-muted">
-                        <xsl:text>translation: </xsl:text>
-                        <xsl:for-each select="$cd/n1:translation[@code]">
-                            <xsl:value-of select="@displayName" />
-                            <xsl:text> </xsl:text>
-                            <xsl:value-of select="@code" />
-                            <xsl:if test="@codeSystemName">
-                                <xsl:text> (</xsl:text>
-                                <xsl:value-of select="@codeSystemName" />
-                                <xsl:text>)</xsl:text>
-                            </xsl:if>
-                            <xsl:if test="position() != last()">
-                                <xsl:text>; </xsl:text>
-                            </xsl:if>
-                        </xsl:for-each>
-                    </span>
-                </xsl:if>
-            </xsl:otherwise>
-        </xsl:choose>
-    </xsl:template>
-    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-show-instance-id">
-        <xsl:param name="id" />
-        <xsl:choose>
-            <xsl:when test="$id/@nullFlavor and not($id/@root)">
-                <span class="eie-muted">
-                    <xsl:text>not available (</xsl:text>
-                    <xsl:value-of select="$id/@nullFlavor" />
-                    <xsl:text>)</xsl:text>
-                </span>
-            </xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="$id/@root" />
-                <xsl:if test="$id/@extension">
-                    <xsl:text>^</xsl:text>
-                    <xsl:value-of select="$id/@extension" />
-                </xsl:if>
-            </xsl:otherwise>
-        </xsl:choose>
-    </xsl:template>
-    <xsl:template xmlns:n1="urn:hl7-org:v3" xmlns:in="urn:lantana-com:inline-variable-data" name="eie-code-system-name">
-        <xsl:param name="oid" />
-        <xsl:choose>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.96'">SNOMED CT</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.1'">LOINC</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.88'">RxNorm</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.90'">ICD-10-CM</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.103'">ICD-9-CM</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.12'">CPT</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.12.292'">CVX</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.238'">CDC Race and Ethnicity</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.5.4'">HL7 ActCode</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.5.6'">HL7 ActClass</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.5.83'">HL7 ObservationInterpretation</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.5.1008'">HL7 NullFlavor</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.5.111'">HL7 RoleCode</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.3.26.1.1'">NCI Thesaurus</xsl:when>
-            <xsl:when test="$oid = '2.16.840.1.113883.6.8'">UCUM</xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="$oid" />
-            </xsl:otherwise>
         </xsl:choose>
     </xsl:template>
     <!-- ===== end trigger code entered-in-error flagging ===== -->
@@ -5697,8 +6661,99 @@ limitations under the License.
                 overflow: auto;
             }
 
-            /***** Trigger code entered-in-error flagging (SG 2026-11-24) */
-            /* Crimson family, distinct from the teal/rust of the document */
+            /***** Data augmentation flagging (SG 2026-09-30) */
+            /* One colour family (amber) for everything augmentation-related, distinct from the teal/rust of the document */
+            .cda-render .da-badge {
+                display: inline-block;
+                padding: 0 0.35em;
+                border-radius: 0.25em;
+                background-color: #b45f06;
+                color: #ffffff;
+                font-size: 0.75em;
+                font-weight: bold;
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+                vertical-align: middle;
+                line-height: 1.6em;
+            }
+            .cda-render .da-badge-large {
+                font-size: 0.7em;
+            }
+            .cda-render .da-banner {
+                margin: 0.5em 0 1em 0;
+                padding: 0.75em 1em;
+                border: 0.15em solid #b45f06;
+                border-left-width: 0.6em;
+                background-color: #fff6e8;
+            }
+            .cda-render .da-banner-title {
+                margin: 0 0 0.4em 0;
+                color: #b45f06;
+                font-size: 1.2em;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+            .cda-render .da-subtitle {
+                margin: 0.8em 0 0.3em 0;
+                color: #b45f06;
+                font-size: 1em;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+            .cda-render .da-banner-text {
+                margin: 0 0 0.3em 0;
+            }
+            .cda-render .da-section-list {
+                margin: 0 0 0.3em 0;
+            }
+            .cda-render .da-callout {
+                margin: 0.4em 0 0.8em 0;
+                padding: 0.5em 0.8em;
+                border-left: 0.4em solid #b45f06;
+                background-color: #fff6e8;
+            }
+            .cda-render .da-callout-title {
+                color: #b45f06;
+                font-weight: bold;
+                margin-bottom: 0.3em;
+            }
+            .cda-render .da-flag-list {
+                margin: 0 0 0.4em 0;
+            }
+            .cda-render table.da-table {
+                background-color: #ffffff;
+                margin-bottom: 0.4em;
+            }
+            .cda-render table.da-table > thead > tr > th {
+                color: #b45f06;
+                border-bottom: 0.15em solid #b45f06;
+            }
+            .cda-render .da-op {
+                font-weight: bold;
+            }
+            .cda-render .da-code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.9em;
+            }
+            .cda-render .da-muted {
+                color: #666666;
+                font-style: italic;
+            }
+            .cda-render .da-narrative-link {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.9em;
+            }
+            /* highlight the narrative item when a "Narrative" link in a callout is followed */
+            .cda-render :target {
+                background-color: #fff0d6;
+            }
+            .cda-render .da-toc-link {
+                color: #b45f06;
+                font-weight: bold;
+            }
+
+            /***** Trigger code entered-in-error flagging (SG 2026-11-19) */
+            /* Crimson family, distinct from the amber of data augmentation and the teal/rust of the document */
             .cda-render .eie-badge {
                 display: inline-block;
                 padding: 0 0.35em;
@@ -5772,23 +6827,8 @@ limitations under the License.
                 color: #a4133c;
                 font-weight: bold;
             }
-            .cda-render .eie-code {
-                font-family: Consolas, "Courier New", monospace;
-                font-size: 0.9em;
-            }
-            .cda-render .eie-muted {
-                color: #666666;
-                font-style: italic;
-            }
-            .cda-render .eie-narrative-link {
-                font-family: Consolas, "Courier New", monospace;
-                font-size: 0.9em;
-            }
-            /* highlight the narrative item when a "Narrative" link in a callout is followed */
-            .cda-render :target {
-                background-color: #fde3e8;
-            }
             @media print {
+                .cda-render .da-banner, .cda-render .da-callout, .cda-render .da-badge,
                 .cda-render .eie-banner, .cda-render .eie-callout, .cda-render .eie-badge {
                     -webkit-print-color-adjust: exact;
                     print-color-adjust: exact;
